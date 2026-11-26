@@ -18,5 +18,6 @@ abstract class AuthUser with _$AuthUser {
     @Default(1) int ratingCount,
     @Default(<FollowerUserModel>[]) List<FollowerUserModel> followers,
     @Default(0) int reportsCount,
+    @Default(<String>[]) List<String> socialLinks,
   }) = _AuthUser;
 }

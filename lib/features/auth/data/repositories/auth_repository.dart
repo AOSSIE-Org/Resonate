@@ -147,6 +147,9 @@ class AuthRepository {
         ratingCount: (row.data['ratingCount'] as int?) ?? 1,
         followers: followers,
         reportsCount: reportsCount,
+        socialLinks: (row.data['socialLinks'] as List<dynamic>? ?? const [])
+            .whereType<String>()
+            .toList(),
       );
 
       if (reportsCount > 5) return AuthState.blocked(authUser);
