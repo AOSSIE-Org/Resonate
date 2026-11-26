@@ -252,6 +252,37 @@ class ProfileRepository {
     );
   }
 
+    Future<void> updateSocialLinks({
+    required String uid,
+    required List<String> links,
+  }) async {
+    await _tables.updateRow(
+      databaseId: databaseId,
+      tableId: usersTableID,
+      rowId: uid,
+      data: {'socialLinks': links},
+    );
+  }
+
+  Future<List<String>> fetchSocialLinks(String uid) async {
+    try {
+      final row = await _tables.getRow(
+        databaseId: databaseId,
+        tableId: usersTableID,
+        rowId: uid,
+        queries: [
+          Query.select(['socialLinks']),
+        ],
+      );
+      return (row.data['socialLinks'] as List<dynamic>? ?? const [])
+          .whereType<String>()
+          .toList();
+    } on AppwriteException catch (e) {
+      log('Failed to fetch social links: ${e.message}');
+      return [];
+    }
+  }
+
   // Profile picture
   Future<({String url, String id})> uploadProfileImage({
     required String uid,
