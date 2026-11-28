@@ -15,6 +15,8 @@ class FakeProfileRepository implements ProfileRepository {
   Object? changeEmailInAuthError;
   Object? changeEmailInDatabasesError;
   Object? createUsernameRowError;
+  List<String> socialLinksReturn = const [];
+  Object? updateSocialLinksError;
 
   // Recorded calls.
   String? fetchProfileSummaryArg;
@@ -34,6 +36,8 @@ class FakeProfileRepository implements ProfileRepository {
   ({String uid, String email, String oldUsername, String newUsername})?
   changeUsernameArgs;
   ({String uid, String name})? updateDisplayNameArgs;
+  ({String uid, List<String> links})? updateSocialLinksArgs;
+  String? fetchSocialLinksArg;
   ({String username, String email})? createUsernameRowArgs;
   String? updateAccountNameArg;
   String? createUserRowUid;
@@ -167,6 +171,21 @@ class FakeProfileRepository implements ProfileRepository {
     required String name,
   }) async {
     updateDisplayNameArgs = (uid: uid, name: name);
+  }
+
+  @override
+  Future<void> updateSocialLinks({
+    required String uid,
+    required List<String> links,
+  }) async {
+    updateSocialLinksArgs = (uid: uid, links: links);
+    if (updateSocialLinksError != null) throw updateSocialLinksError!;
+  }
+
+  @override
+  Future<List<String>> fetchSocialLinks(String uid) async {
+    fetchSocialLinksArg = uid;
+    return socialLinksReturn;
   }
 
   @override
