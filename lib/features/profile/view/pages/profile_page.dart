@@ -30,6 +30,7 @@ import 'package:resonate/utils/enums/log_type.dart';
 import 'package:resonate/utils/ui_sizes.dart';
 import 'package:resonate/features/profile/view/pages/followers_screen.dart';
 import 'package:resonate/shared/widgets/snackbar.dart';
+import 'package:resonate/features/profile/view/widgets/social_links_row.dart';
 
 class ProfilePage extends ConsumerStatefulWidget {
   final ResonateUser? creator;
@@ -110,6 +111,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       _buildEmailVerificationButton(context, authUser),
                       SizedBox(height: UiSizes.height_10),
                       _buildProfileButtons(context, authUser, profileData),
+                      SocialLinksRow(
+                        uid: _isCreator ? _creatorId : authUser.uid,
+                      ),
                     ],
                   ),
                 ),
