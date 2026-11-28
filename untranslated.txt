@@ -152,7 +152,16 @@
     "eulaTitle",
     "eulaBody",
     "eulaAgree",
-    "eulaDecline"
+    "eulaDecline",
+    "socialLinks",
+    "socialLinkNumber",
+    "addSocialLink",
+    "removeSocialLink",
+    "invalidSocialLink",
+    "socialLinkLimitReached",
+    "couldNotOpenLink",
+    "socialLinkRemoved",
+    "undo"
   ],
 
   "gu": [
@@ -337,14 +346,32 @@
     "eulaTitle",
     "eulaBody",
     "eulaAgree",
-    "eulaDecline"
+    "eulaDecline",
+    "socialLinks",
+    "socialLinkNumber",
+    "addSocialLink",
+    "removeSocialLink",
+    "invalidSocialLink",
+    "socialLinkLimitReached",
+    "couldNotOpenLink",
+    "socialLinkRemoved",
+    "undo"
   ],
 
   "hi": [
     "eulaTitle",
     "eulaBody",
     "eulaAgree",
-    "eulaDecline"
+    "eulaDecline",
+    "socialLinks",
+    "socialLinkNumber",
+    "addSocialLink",
+    "removeSocialLink",
+    "invalidSocialLink",
+    "socialLinkLimitReached",
+    "couldNotOpenLink",
+    "socialLinkRemoved",
+    "undo"
   ],
 
   "kn": [
@@ -519,7 +546,16 @@
     "eulaTitle",
     "eulaBody",
     "eulaAgree",
-    "eulaDecline"
+    "eulaDecline",
+    "socialLinks",
+    "socialLinkNumber",
+    "addSocialLink",
+    "removeSocialLink",
+    "invalidSocialLink",
+    "socialLinkLimitReached",
+    "couldNotOpenLink",
+    "socialLinkRemoved",
+    "undo"
   ],
 
   "ml": [
@@ -663,7 +699,16 @@
     "eulaTitle",
     "eulaBody",
     "eulaAgree",
-    "eulaDecline"
+    "eulaDecline",
+    "socialLinks",
+    "socialLinkNumber",
+    "addSocialLink",
+    "removeSocialLink",
+    "invalidSocialLink",
+    "socialLinkLimitReached",
+    "couldNotOpenLink",
+    "socialLinkRemoved",
+    "undo"
   ],
 
   "mr": [
@@ -807,14 +852,32 @@
     "eulaTitle",
     "eulaBody",
     "eulaAgree",
-    "eulaDecline"
+    "eulaDecline",
+    "socialLinks",
+    "socialLinkNumber",
+    "addSocialLink",
+    "removeSocialLink",
+    "invalidSocialLink",
+    "socialLinkLimitReached",
+    "couldNotOpenLink",
+    "socialLinkRemoved",
+    "undo"
   ],
 
   "pa": [
     "eulaTitle",
     "eulaBody",
     "eulaAgree",
-    "eulaDecline"
+    "eulaDecline",
+    "socialLinks",
+    "socialLinkNumber",
+    "addSocialLink",
+    "removeSocialLink",
+    "invalidSocialLink",
+    "socialLinkLimitReached",
+    "couldNotOpenLink",
+    "socialLinkRemoved",
+    "undo"
   ],
 
   "raj": [
@@ -974,7 +1037,16 @@
     "eulaTitle",
     "eulaBody",
     "eulaAgree",
-    "eulaDecline"
+    "eulaDecline",
+    "socialLinks",
+    "socialLinkNumber",
+    "addSocialLink",
+    "removeSocialLink",
+    "invalidSocialLink",
+    "socialLinkLimitReached",
+    "couldNotOpenLink",
+    "socialLinkRemoved",
+    "undo"
   ],
 
   "ta": [
@@ -1125,6 +1197,15 @@
     "eulaTitle",
     "eulaBody",
     "eulaAgree",
-    "eulaDecline"
+    "eulaDecline",
+    "socialLinks",
+    "socialLinkNumber",
+    "addSocialLink",
+    "removeSocialLink",
+    "invalidSocialLink",
+    "socialLinkLimitReached",
+    "couldNotOpenLink",
+    "socialLinkRemoved",
+    "undo"
   ]
 }
