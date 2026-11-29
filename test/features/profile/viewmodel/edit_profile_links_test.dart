@@ -171,5 +171,32 @@ void main() {
 
       expect(container.read(editProfileProvider).isLoading, false);
     });
+    test(
+      'saved links stop counting as unsaved once the user reloads',
+      () async {
+        await signIn();
+        final fields = [' twitter.com/ada ', '', 'github.com/ada'];
+        expect(notifier().isLinksChanged(fields), true);
+
+        // What the server returns after the update: the cleaned links.
+        auth.state = AuthState.authenticated(
+          fakeAuthUser(
+            uid: 'u1',
+            displayName: 'Test User',
+            userName: 'testuser',
+          ).copyWith(
+            socialLinks: ['https://twitter.com/ada', 'https://github.com/ada'],
+          ),
+        );
+
+        await notifier().saveProfile(
+          name: 'Test User',
+          username: 'testuser',
+          links: fields,
+        );
+
+        expect(notifier().isLinksChanged(fields), false);
+      },
+    );
   });
 }
