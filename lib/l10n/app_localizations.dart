@@ -3442,18 +3442,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not open this link.'**
   String get couldNotOpenLink;
-
-  /// Confirmation shown after removing a social media link on the edit profile screen.
-  ///
-  /// In en, this message translates to:
-  /// **'Link removed'**
-  String get socialLinkRemoved;
-
-  /// Button text to reverse the last action.
-  ///
-  /// In en, this message translates to:
-  /// **'Undo'**
-  String get undo;
 }
 
 class _AppLocalizationsDelegate

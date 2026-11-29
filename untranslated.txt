@@ -159,9 +159,7 @@
     "removeSocialLink",
     "invalidSocialLink",
     "socialLinkLimitReached",
-    "couldNotOpenLink",
-    "socialLinkRemoved",
-    "undo"
+    "couldNotOpenLink"
   ],
 
   "gu": [
@@ -353,9 +351,7 @@
     "removeSocialLink",
     "invalidSocialLink",
     "socialLinkLimitReached",
-    "couldNotOpenLink",
-    "socialLinkRemoved",
-    "undo"
+    "couldNotOpenLink"
   ],
 
   "hi": [
@@ -369,9 +365,7 @@
     "removeSocialLink",
     "invalidSocialLink",
     "socialLinkLimitReached",
-    "couldNotOpenLink",
-    "socialLinkRemoved",
-    "undo"
+    "couldNotOpenLink"
   ],
 
   "kn": [
@@ -553,9 +547,7 @@
     "removeSocialLink",
     "invalidSocialLink",
     "socialLinkLimitReached",
-    "couldNotOpenLink",
-    "socialLinkRemoved",
-    "undo"
+    "couldNotOpenLink"
   ],
 
   "ml": [
@@ -706,9 +698,7 @@
     "removeSocialLink",
     "invalidSocialLink",
     "socialLinkLimitReached",
-    "couldNotOpenLink",
-    "socialLinkRemoved",
-    "undo"
+    "couldNotOpenLink"
   ],
 
   "mr": [
@@ -859,9 +849,7 @@
     "removeSocialLink",
     "invalidSocialLink",
     "socialLinkLimitReached",
-    "couldNotOpenLink",
-    "socialLinkRemoved",
-    "undo"
+    "couldNotOpenLink"
   ],
 
   "pa": [
@@ -875,9 +863,7 @@
     "removeSocialLink",
     "invalidSocialLink",
     "socialLinkLimitReached",
-    "couldNotOpenLink",
-    "socialLinkRemoved",
-    "undo"
+    "couldNotOpenLink"
   ],
 
   "raj": [
@@ -1044,9 +1030,7 @@
     "removeSocialLink",
     "invalidSocialLink",
     "socialLinkLimitReached",
-    "couldNotOpenLink",
-    "socialLinkRemoved",
-    "undo"
+    "couldNotOpenLink"
   ],
 
   "ta": [
@@ -1204,8 +1188,6 @@
     "removeSocialLink",
     "invalidSocialLink",
     "socialLinkLimitReached",
-    "couldNotOpenLink",
-    "socialLinkRemoved",
-    "undo"
+    "couldNotOpenLink"
   ]
 }

@@ -2548,13 +2548,5 @@
     "couldNotOpenLink": "Could not open this link.",
     "@couldNotOpenLink": {
         "description": "Error message shown when tapping a social media link on a profile fails."
-    },
-    "socialLinkRemoved": "Link removed",
-    "@socialLinkRemoved": {
-        "description": "Confirmation shown after removing a social media link on the edit profile screen."
-    },
-    "undo": "Undo",
-    "@undo": {
-        "description": "Button text to reverse the last action."
     }
 }

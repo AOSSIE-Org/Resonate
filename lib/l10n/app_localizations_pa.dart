@@ -1887,10 +1887,4 @@ class AppLocalizationsPa extends AppLocalizations {
 
   @override
   String get couldNotOpenLink => 'Could not open this link.';
-
-  @override
-  String get socialLinkRemoved => 'Link removed';
-
-  @override
-  String get undo => 'Undo';
 }
