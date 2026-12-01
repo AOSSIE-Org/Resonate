@@ -34,9 +34,11 @@
   
 [![License:GPL-3.0](https://img.shields.io/badge/License-GPL-yellow.svg)](https://opensource.org/license/gpl-3-0/)
 ![GitHub Org's stars](https://img.shields.io/github/stars/AOSSIE-Org/Resonate?style=social)
-[![CI Status](https://img.shields.io/github/actions/workflow/status/AOSSIE-Org/Resonate/build_and_deploy.yml?branch=dev&label=CI)](https://github.com/AOSSIE-Org/Resonate/actions/workflows/build_and_deploy.yml)
-[![Get it on Google Play](https://img.shields.io/badge/Get_it_on-Google_Play-00C851?style=for-the-badge&logo=google-play&logoColor=white)](https://play.google.com/store/apps/details?id=com.resonate.resonate)
-[![Get it on F-Droid](https://img.shields.io/badge/Get_it_on-F--Droid-1976D2?style=for-the-badge&logo=f-droid&logoColor=white)](https://f-droid.org/packages/com.resonate.resonate/)
+[![CI Status](https://img.shields.io/github/actions/workflow/status/AOSSIE-Org/Resonate/build_and_deploy.yml?branch=master&label=CI)](https://github.com/AOSSIE-Org/Resonate/actions/workflows/build_and_deploy.yml)
+
+<a href="https://play.google.com/store/apps/details?id=com.resonate.resonate" target="_blank">
+  <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" width="180" />
+</a>
 
 </div>
 
