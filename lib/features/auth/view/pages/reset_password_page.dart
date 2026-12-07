@@ -50,12 +50,20 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
           }
         },
         error: (e, _) {
-          final message = switch (e) {
-            AuthFailurePasswordTooShort() => l10n.passwordShort,
-            AuthFailureNetwork() => l10n.connectionError,
-            _ => l10n.somethingWentWrong,
+          final (title, message) = switch (e) {
+            final AuthFailure failure => switch (failure) {
+                AuthFailurePasswordTooShort() => (
+                  l10n.tryAgain,
+                  l10n.passwordShort,
+                ),
+                AuthFailureNetwork() => (l10n.tryAgain, l10n.connectionError),
+                AuthFailureInvalidCredentials() ||
+                AuthFailureUserAlreadyExists() ||
+                AuthFailureUnknown() => (l10n.oops, l10n.somethingWentWrong),
+              },
+            _ => (l10n.oops, l10n.somethingWentWrong),
           };
-          customSnackbar(l10n.error, message, LogType.error);
+          customSnackbar(title, message, LogType.error);
           SemanticsService.sendAnnouncement(View.of(context), message, TextDirection.ltr);
         },
       );

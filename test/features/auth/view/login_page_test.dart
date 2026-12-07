@@ -73,4 +73,52 @@ void main() {
     dismissCustomSnackbar();
     await tester.pump();
   });
+
+  testWidgets('a non-AuthFailure error shows generic copy, not raw text',
+      (tester) async {
+    final repo = FakeAuthRepository(
+      const AuthState.unauthenticated(),
+      loginFailure: StateError('internal crash'),
+    );
+    await pumpAuthPage(
+      tester,
+      const LoginPage(),
+      authRepository: repo,
+      rootOverlay: true,
+    );
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'user@test.com');
+    await tester.enterText(find.byType(TextFormField).at(1), 'password123');
+    await tester.tap(find.byType(ElevatedButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppLocalizationsEn().somethingWentWrong), findsOneWidget);
+    expect(find.textContaining('internal crash'), findsNothing);
+    dismissCustomSnackbar();
+    await tester.pump();
+  });
+
+  testWidgets('unexpected AuthFailure variant on login shows generic copy',
+      (tester) async {
+    final repo = FakeAuthRepository(
+      const AuthState.unauthenticated(),
+      loginFailure: const AuthFailure.userAlreadyExists(),
+    );
+    await pumpAuthPage(
+      tester,
+      const LoginPage(),
+      authRepository: repo,
+      rootOverlay: true,
+    );
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'user@test.com');
+    await tester.enterText(find.byType(TextFormField).at(1), 'password123');
+    await tester.tap(find.byType(ElevatedButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppLocalizationsEn().somethingWentWrong), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().emailExists), findsNothing);
+    dismissCustomSnackbar();
+    await tester.pump();
+  });
 }

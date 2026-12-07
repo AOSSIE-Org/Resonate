@@ -187,14 +187,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   void _showAuthError(BuildContext context, Object error, AppLocalizations l10n) {
     final (title, message) = switch (error) {
-      AuthFailureInvalidCredentials() => (
-          l10n.tryAgain,
-          l10n.incorrectEmailOrPassword,
-        ),
-      AuthFailurePasswordTooShort() => (l10n.tryAgain, l10n.passwordShort),
-      AuthFailureNetwork() => (l10n.tryAgain, l10n.connectionError),
-      AuthFailureUnknown() => (l10n.oops, l10n.somethingWentWrong),
-      _ => (l10n.oops, error.toString()),
+      final AuthFailure failure => switch (failure) {
+          AuthFailureInvalidCredentials() => (
+            l10n.tryAgain,
+            l10n.incorrectEmailOrPassword,
+          ),
+          AuthFailurePasswordTooShort() => (l10n.tryAgain, l10n.passwordShort),
+          AuthFailureNetwork() => (l10n.tryAgain, l10n.connectionError),
+          AuthFailureUserAlreadyExists() ||
+          AuthFailureUnknown() => (l10n.oops, l10n.somethingWentWrong),
+        },
+      _ => (l10n.oops, l10n.somethingWentWrong),
     };
     customSnackbar(title, message, LogType.error);
     SemanticsService.sendAnnouncement(View.of(context), message, TextDirection.ltr);

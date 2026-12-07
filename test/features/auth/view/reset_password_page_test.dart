@@ -86,6 +86,45 @@ void main() {
     dismissCustomSnackbar();
     await tester.pump();
   });
+
+  testWidgets('an unknown failure shows generic copy, not raw server text',
+      (tester) async {
+    final repo = _FailingResetRepo(const AuthFailure.unknown('server said no'));
+    await pumpAuthPage(
+      tester,
+      const ResetPasswordPage(userId: 'u1', secret: 's1'),
+      authRepository: repo,
+      rootOverlay: true,
+    );
+
+    await tester.enterText(find.byType(TextFormField), 'NewPass1!');
+    await tester.tap(find.byType(MaterialButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppLocalizationsEn().somethingWentWrong), findsOneWidget);
+    expect(find.text('server said no'), findsNothing);
+    dismissCustomSnackbar();
+    await tester.pump();
+  });
+
+  testWidgets('a non-AuthFailure error shows generic copy', (tester) async {
+    final repo = _FailingResetRepo(StateError('unexpected'));
+    await pumpAuthPage(
+      tester,
+      const ResetPasswordPage(userId: 'u1', secret: 's1'),
+      authRepository: repo,
+      rootOverlay: true,
+    );
+
+    await tester.enterText(find.byType(TextFormField), 'NewPass1!');
+    await tester.tap(find.byType(MaterialButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppLocalizationsEn().somethingWentWrong), findsOneWidget);
+    expect(find.textContaining('unexpected'), findsNothing);
+    dismissCustomSnackbar();
+    await tester.pump();
+  });
 }
 
 class _FailingResetRepo extends FakeAuthRepository {

@@ -72,6 +72,45 @@ void main() {
     dismissCustomSnackbar();
     await tester.pump();
   });
+
+  testWidgets('an unknown failure shows generic copy, not raw server text',
+      (tester) async {
+    final repo = _FailingRepo(const AuthFailure.unknown('server said no'));
+    await pumpAuthPage(
+      tester,
+      const ForgotPasswordPage(),
+      authRepository: repo,
+      rootOverlay: true,
+    );
+
+    await tester.enterText(find.byType(TextFormField), 'user@test.com');
+    await tester.tap(find.byType(ElevatedButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppLocalizationsEn().somethingWentWrong), findsOneWidget);
+    expect(find.text('server said no'), findsNothing);
+    dismissCustomSnackbar();
+    await tester.pump();
+  });
+
+  testWidgets('a non-AuthFailure error shows generic copy', (tester) async {
+    final repo = _FailingRepo(StateError('unexpected'));
+    await pumpAuthPage(
+      tester,
+      const ForgotPasswordPage(),
+      authRepository: repo,
+      rootOverlay: true,
+    );
+
+    await tester.enterText(find.byType(TextFormField), 'user@test.com');
+    await tester.tap(find.byType(ElevatedButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppLocalizationsEn().somethingWentWrong), findsOneWidget);
+    expect(find.textContaining('unexpected'), findsNothing);
+    dismissCustomSnackbar();
+    await tester.pump();
+  });
 }
 
 class _FailingRepo extends FakeAuthRepository {

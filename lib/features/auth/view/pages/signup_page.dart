@@ -271,13 +271,17 @@ class _SignupPageState extends ConsumerState<SignupPage> {
   void _showError(BuildContext context, Object error, AppLocalizations l10n) {
     log('signup failed: $error');
 
-    final message = switch (error) {
-      AuthFailureUserAlreadyExists() => l10n.emailExists,
-      AuthFailurePasswordTooShort() => l10n.passwordShort,
-      AuthFailureNetwork() => l10n.connectionError,
-      _ => l10n.somethingWentWrong,
+    final (title, message) = switch (error) {
+      final AuthFailure failure => switch (failure) {
+          AuthFailureUserAlreadyExists() => (l10n.tryAgain, l10n.emailExists),
+          AuthFailurePasswordTooShort() => (l10n.tryAgain, l10n.passwordShort),
+          AuthFailureNetwork() => (l10n.tryAgain, l10n.connectionError),
+          AuthFailureInvalidCredentials() ||
+          AuthFailureUnknown() => (l10n.oops, l10n.somethingWentWrong),
+        },
+      _ => (l10n.oops, l10n.somethingWentWrong),
     };
-    customSnackbar(l10n.oops, message, LogType.error);
+    customSnackbar(title, message, LogType.error);
     SemanticsService.sendAnnouncement(View.of(context), message, TextDirection.ltr);
   }
 }
