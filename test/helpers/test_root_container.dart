@@ -476,9 +476,11 @@ class FakeCallKitService extends CallKitService {
 }
 
 class FakeAuthRepository implements AuthRepository {
-  FakeAuthRepository(this.state);
+  FakeAuthRepository(this.state, {this.loginFailure, this.signupFailure});
 
   AuthState state;
+  Object? loginFailure;
+  Object? signupFailure;
   int loadCount = 0;
   int loginCount = 0;
   int signupCount = 0;
@@ -533,6 +535,11 @@ class FakeAuthRepository implements AuthRepository {
     required String password,
   }) async {
     loginCount++;
+    final failure = loginFailure;
+    if (failure != null) {
+      _setSessionState(AsyncError(failure, StackTrace.empty));
+      return;
+    }
     _setSessionState(AsyncData(state));
   }
 
@@ -542,6 +549,11 @@ class FakeAuthRepository implements AuthRepository {
     required String password,
   }) async {
     signupCount++;
+    final failure = signupFailure;
+    if (failure != null) {
+      _setSessionState(AsyncError(failure, StackTrace.empty));
+      return;
+    }
     _setSessionState(AsyncData(state));
   }
 
