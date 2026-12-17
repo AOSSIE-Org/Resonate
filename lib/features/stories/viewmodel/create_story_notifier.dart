@@ -21,9 +21,11 @@ class CreateStory extends _$CreateStory {
     required String coverImgPath,
     required String audioFilePath,
     required String lyricsFilePath,
+    String storyId = '',
   }) => ref
       .read(storiesRepositoryProvider)
       .buildChapterFromFiles(
+        storyId: storyId,
         title: title,
         description: description,
         coverImgPath: coverImgPath,
@@ -33,6 +35,7 @@ class CreateStory extends _$CreateStory {
 
   Future<Chapter> buildRecordedChapter({
     required String chapterId,
+    required String storyId,
     required String title,
     required String description,
     required String coverImgPath,
@@ -42,6 +45,7 @@ class CreateStory extends _$CreateStory {
       .read(storiesRepositoryProvider)
       .buildRecordedChapter(
         chapterId: chapterId,
+        storyId: storyId,
         title: title,
         description: description,
         coverImgPath: coverImgPath,

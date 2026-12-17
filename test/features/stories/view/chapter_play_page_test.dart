@@ -8,7 +8,6 @@ import 'package:resonate/features/stories/viewmodel/chapter_player_notifier.dart
 
 import 'stories_test_helpers.dart';
 
-
 class _StubChapterPlayer extends ChapterPlayer {
   _StubChapterPlayer(this._state);
 
@@ -16,6 +15,8 @@ class _StubChapterPlayer extends ChapterPlayer {
 
   ({String audioUrl, String lyrics, Duration duration})? initializedWith;
   int toggleCount = 0;
+  int seekForwardCount = 0;
+  int seekBackwardCount = 0;
   final List<Duration> seeks = [];
   final List<double> sliderChanges = [];
 
@@ -27,6 +28,8 @@ class _StubChapterPlayer extends ChapterPlayer {
     required String audioUrl,
     required String lyrics,
     required Duration duration,
+    required String chapterId,
+    required String storyId,
   }) {
     initializedWith = (audioUrl: audioUrl, lyrics: lyrics, duration: duration);
     lyricController.load(lyrics);
@@ -42,6 +45,14 @@ class _StubChapterPlayer extends ChapterPlayer {
 
   @override
   void seek(Duration position) => seeks.add(position);
+
+  @override
+  void seekForward([Duration offset = const Duration(seconds: 15)]) =>
+      seekForwardCount++;
+
+  @override
+  void seekBackward([Duration offset = const Duration(seconds: 15)]) =>
+      seekBackwardCount++;
 
   @override
   void onSliderChanged(double value) => sliderChanges.add(value);
@@ -213,6 +224,24 @@ void main() {
       expect(tester.takeException(), isNull);
       final slider = tester.widget<Slider>(find.byType(Slider));
       expect(slider.value, slider.max);
+    });
+
+    testStoryWidget('15s forward and backward buttons work while playing', (
+      tester,
+    ) async {
+      await pumpPlayPage(
+        tester,
+        chapter: buildChapter(playDuration: 65000),
+        state: const ChapterPlayerState(isPlaying: true, sliderProgress: 20000),
+      );
+
+      await tester.tap(find.bySemanticsLabel('+15s'));
+      await tester.pump();
+      expect(player.seekForwardCount, 1);
+
+      await tester.tap(find.bySemanticsLabel('-15s'));
+      await tester.pump();
+      expect(player.seekBackwardCount, 1);
     });
   });
 }

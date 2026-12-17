@@ -1899,4 +1899,108 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get eulaDecline => 'Decline';
+
+  @override
+  String get sleepTimer => 'Sleep Timer';
+
+  @override
+  String get sleepTimerSubtitle => 'Stop playback after a set time';
+
+  @override
+  String get sleepTimer15m => '15 minutes';
+
+  @override
+  String get sleepTimer30m => '30 minutes';
+
+  @override
+  String get sleepTimer45m => '45 minutes';
+
+  @override
+  String get sleepTimer60m => '60 minutes';
+
+  @override
+  String get sleepTimerCustom => 'Custom';
+
+  @override
+  String get sleepTimerEndOfChapter => 'End of Chapter';
+
+  @override
+  String get sleepTimerActive => 'Sleep timer active';
+
+  @override
+  String get sleepTimerCancel => 'Cancel';
+
+  @override
+  String get sleepTimerSet => 'Set';
+
+  @override
+  String get sleepTimerHours => 'Hours';
+
+  @override
+  String get sleepTimerMinutes => 'Minutes';
+
+  @override
+  String get sleepTimerFadeOut => 'Fading out…';
+
+  @override
+  String get sleepTimerFadingShort => 'Fading...';
+
+  @override
+  String get sleepTimer15mShort => '15m';
+
+  @override
+  String get sleepTimer30mShort => '30m';
+
+  @override
+  String get sleepTimer45mShort => '45m';
+
+  @override
+  String get sleepTimer60mShort => '60m';
+
+  @override
+  String sleepTimerLeft(String time) {
+    return '$time left';
+  }
+
+  @override
+  String get sleepTimerMinRange => '1 min';
+
+  @override
+  String get sleepTimerMaxRange => '2 hours';
+
+  @override
+  String get sleepTimerGentleFadeOut => 'Gentle fade-out';
+
+  @override
+  String get sleepTimerGentleFadeOutDesc =>
+      'Lower volume during the last 30 seconds';
+
+  @override
+  String get sleepTimerStart => 'Start Timer';
+
+  @override
+  String get sleepTimerActiveSubtitle =>
+      'Your chapter will pause when time runs out';
+
+  @override
+  String get sleepTimerRemaining => 'REMAINING';
+
+  @override
+  String get sleepTimerFadeStartsAt => 'Fade-out starts at 00:30';
+
+  @override
+  String get sleepTimerFadeOff => 'Fade-out off';
+
+  @override
+  String get sleepTimerExtend5m => '+5 min';
+
+  @override
+  String get sleepTimerExtend10m => '+10 min';
+
+  @override
+  String get sleepTimerCancelTimer => 'Cancel Timer';
+
+  @override
+  String get sleepTimerCancelNote =>
+      'Playback volume returns to normal when cancelled.';
 }

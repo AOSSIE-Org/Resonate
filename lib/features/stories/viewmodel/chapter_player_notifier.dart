@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_lyric/flutter_lyric.dart';
+import 'package:resonate/features/stories/data/repositories/stories_repository.dart';
 import 'package:resonate/features/stories/data/services/chapter_audio.dart';
 import 'package:resonate/features/stories/model/chapter_player_state.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -13,9 +14,15 @@ class ChapterPlayer extends _$ChapterPlayer {
   final LyricController _lyricController = LyricController();
   final _subscriptions = <StreamSubscription<void>>[];
   Duration _chapterDuration = Duration.zero;
+  int _seekGeneration = 0;
+  bool _isSeeking = false;
+  bool _isScrubbing = false;
 
   LyricController get lyricController => _lyricController;
   Duration get chapterDuration => _chapterDuration;
+  ChapterAudio? get audio => _audio;
+  Duration get currentPosition =>
+      Duration(milliseconds: state.sliderProgress.toInt());
 
   @override
   ChapterPlayerState build(String chapterId) {
@@ -34,6 +41,8 @@ class ChapterPlayer extends _$ChapterPlayer {
     required String audioUrl,
     required String lyrics,
     required Duration duration,
+    required String chapterId,
+    required String storyId,
   }) {
     _chapterDuration = duration;
     _lyricController.load(lyrics);
@@ -44,7 +53,7 @@ class ChapterPlayer extends _$ChapterPlayer {
 
     _subscriptions.addAll([
       audio.positionChanges.listen((position) {
-        if (!ref.mounted) return;
+        if (!ref.mounted || _isSeeking || _isScrubbing) return;
         state = state.copyWith(
           sliderProgress: position.inMilliseconds.toDouble(),
         );
@@ -53,6 +62,16 @@ class ChapterPlayer extends _$ChapterPlayer {
       audio.playingChanges.listen((isPlaying) {
         if (!ref.mounted) return;
         state = state.copyWith(isPlaying: isPlaying);
+      }),
+      audio.durationChanges.listen((duration) {
+        if (duration == null || !ref.mounted) return;
+        if (_chapterDuration != duration) {
+          _chapterDuration = duration;
+        }
+        // Auto-correct stored metadata when actual audio duration differs
+        final repo = ref.read(storiesRepositoryProvider);
+        repo.updateChapterDuration(chapterId, duration.inMilliseconds);
+        repo.updateStoryDuration(storyId);
       }),
     ]);
   }
@@ -65,14 +84,48 @@ class ChapterPlayer extends _$ChapterPlayer {
     }
   }
 
-  void seek(Duration position) => unawaited(_audio?.seek(position));
+  void seek(Duration position) => _seekTo(position);
 
-  void onSliderChanged(double value) =>
-      state = state.copyWith(sliderProgress: value);
+  void seekBackward([Duration offset = const Duration(seconds: 15)]) {
+    final target = currentPosition - offset;
+    final clamped = target < Duration.zero ? Duration.zero : target;
+    _seekTo(clamped);
+  }
+
+  void seekForward([Duration offset = const Duration(seconds: 15)]) {
+    final target = currentPosition + offset;
+    final clamped =
+        _chapterDuration > Duration.zero && target > _chapterDuration
+        ? _chapterDuration
+        : target;
+    _seekTo(clamped);
+  }
+
+  void _seekTo(Duration position) {
+    final generation = ++_seekGeneration;
+    _isSeeking = true;
+    state = state.copyWith(sliderProgress: position.inMilliseconds.toDouble());
+    _lyricController.setPosition(position);
+    unawaited(_performSeek(position, generation));
+  }
+
+  Future<void> _performSeek(Duration position, int generation) async {
+    try {
+      await _audio?.seek(position);
+    } finally {
+      if (ref.mounted && _seekGeneration == generation) {
+        _isSeeking = false;
+      }
+    }
+  }
+
+  void onSliderChanged(double value) {
+    _isScrubbing = true;
+    state = state.copyWith(sliderProgress: value);
+  }
 
   void onSliderChangeEnd(double value) {
-    final position = Duration(milliseconds: value.toInt());
-    _lyricController.setPosition(position);
-    unawaited(_audio?.seek(position));
+    _isScrubbing = false;
+    _seekTo(Duration(milliseconds: value.toInt()));
   }
 }

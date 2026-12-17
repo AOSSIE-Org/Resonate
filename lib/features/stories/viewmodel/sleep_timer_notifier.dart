@@ -1,0 +1,289 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:resonate/features/stories/data/services/chapter_audio_access.dart';
+import 'package:resonate/features/stories/model/sleep_timer_state.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'generated/sleep_timer_notifier.g.dart';
+
+const Duration _kFadeWindow = Duration(seconds: 30);
+const Duration _kFadeTick = Duration(milliseconds: 100);
+
+@riverpod
+class SleepTimer extends _$SleepTimer {
+  Timer? _countdownTimer;
+  Timer? _fadeTimer;
+  DateTime? _endTime;
+  double _originalVolume = 1.0;
+  bool _isDisposed = false;
+  StreamSubscription<Duration>? _positionSubscription;
+  String _chapterId = '';
+
+  @visibleForTesting
+  DateTime Function() nowProvider = DateTime.now;
+
+  @override
+  SleepTimerState build(String chapterId) {
+    _chapterId = chapterId;
+    ref.onDispose(_dispose);
+    _listenToPositionChanges(chapterId);
+    return const SleepTimerState();
+  }
+
+  void _listenToPositionChanges(String chapterId) {
+    final audio = ref.read(chapterAudioForChapterProvider(chapterId));
+    if (audio == null) return;
+    _positionSubscription = audio.positionChanges.listen((position) {
+      if (_isDisposed || !state.isActive || state.isFading) return;
+      if (state.endOfChapter) {
+        final duration = ref.read(chapterDurationProvider(chapterId));
+        final remaining = duration > position
+            ? duration - position
+            : Duration.zero;
+        if (remaining != state.remaining) {
+          state = state.copyWith(remaining: remaining);
+          if (remaining <= _kFadeWindow && state.gentleFadeOut) {
+            unawaited(_startFadeOut());
+          } else if (remaining <= Duration.zero && !state.gentleFadeOut) {
+            unawaited(_pauseAndComplete());
+          }
+        }
+      }
+    });
+  }
+
+  void _dispose() {
+    _isDisposed = true;
+    _positionSubscription?.cancel();
+    _positionSubscription = null;
+    _countdownTimer?.cancel();
+    _countdownTimer = null;
+    _fadeTimer?.cancel();
+    _fadeTimer = null;
+    unawaited(_restoreVolume());
+  }
+
+  Future<void> _restoreVolume() async {
+    try {
+      final audio = ref.read(chapterAudioForChapterProvider(_chapterId));
+      if (audio != null) {
+        await audio.setVolume(_originalVolume);
+      }
+    } catch (_) {
+      // Ignore errors during disposal
+    }
+  }
+
+  /// Starts the sleep timer with the given mode and duration.
+  Future<void> start({
+    required SleepTimerMode mode,
+    int presetMinutes = 0,
+    Duration customDuration = Duration.zero,
+    required bool endOfChapter,
+    bool gentleFadeOut = true,
+  }) async {
+    if (_isDisposed) return;
+
+    _cancelTimers();
+
+    Duration initialRemaining;
+    if (mode == SleepTimerMode.endOfChapter) {
+      final position = ref.read(chapterCurrentPositionProvider(_chapterId));
+      final duration = ref.read(chapterDurationProvider(_chapterId));
+      initialRemaining = duration > position
+          ? duration - position
+          : Duration.zero;
+    } else if (mode == SleepTimerMode.preset) {
+      initialRemaining = Duration(minutes: presetMinutes);
+    } else {
+      initialRemaining = customDuration;
+    }
+
+    // Capture current volume before starting
+    final audio = ref.read(chapterAudioForChapterProvider(_chapterId));
+    if (audio != null) {
+      _originalVolume = audio.currentVolume;
+    }
+
+    state = state.copyWith(
+      isActive: true,
+      remaining: initialRemaining,
+      mode: mode,
+      presetMinutes: presetMinutes,
+      customDuration: customDuration,
+      endOfChapter: endOfChapter,
+      gentleFadeOut: gentleFadeOut,
+      isFading: false,
+    );
+
+    if (initialRemaining <= Duration.zero) {
+      await _pauseAndComplete();
+      return;
+    }
+
+    if (gentleFadeOut && initialRemaining <= _kFadeWindow) {
+      unawaited(_startFadeOut());
+    }
+
+    if (!endOfChapter) {
+      _endTime = nowProvider().add(initialRemaining);
+      _startCountdown();
+    }
+  }
+
+  /// Extends the active timer by [extra] duration, cancelling any active fade.
+  Future<void> addTime(Duration extra) async {
+    if (_isDisposed || !state.isActive || extra <= Duration.zero) return;
+
+    if (state.isFading) {
+      _fadeTimer?.cancel();
+      _fadeTimer = null;
+      await _restoreVolume();
+    }
+
+    final now = nowProvider();
+    final currentRemaining = _endTime != null
+        ? (_endTime!.isAfter(now) ? _endTime!.difference(now) : Duration.zero)
+        : state.remaining;
+    final updatedRemaining = currentRemaining + extra;
+    _endTime = now.add(updatedRemaining);
+
+    state = state.copyWith(
+      remaining: updatedRemaining,
+      endOfChapter: false,
+      isFading: false,
+    );
+
+    if (_countdownTimer == null || !_countdownTimer!.isActive) {
+      _startCountdown();
+    }
+  }
+
+  void _startCountdown() {
+    _countdownTimer?.cancel();
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (_isDisposed || !state.isActive) {
+        timer.cancel();
+        return;
+      }
+
+      final endTime = _endTime;
+      if (endTime == null) {
+        timer.cancel();
+        return;
+      }
+
+      final diff = endTime.difference(nowProvider());
+      final newRemaining = diff > Duration.zero ? diff : Duration.zero;
+      if (newRemaining <= Duration.zero) {
+        timer.cancel();
+        state = state.copyWith(remaining: Duration.zero);
+        if (state.gentleFadeOut) {
+          if (!state.isFading) {
+            unawaited(_startFadeOut());
+          }
+        } else {
+          unawaited(_pauseAndComplete());
+        }
+      } else {
+        state = state.copyWith(remaining: newRemaining);
+        if (state.gentleFadeOut &&
+            newRemaining <= _kFadeWindow &&
+            !state.isFading) {
+          unawaited(_startFadeOut());
+        }
+      }
+    });
+  }
+
+  Future<void> _pauseAndComplete() async {
+    try {
+      final audio = ref.read(chapterAudioForChapterProvider(_chapterId));
+      if (audio != null) {
+        await audio.pause();
+        await audio.setVolume(_originalVolume);
+      }
+    } finally {
+      _onFadeComplete();
+    }
+  }
+
+  Future<void> _startFadeOut() async {
+    if (_isDisposed || _fadeTimer != null || state.isFading) return;
+
+    state = state.copyWith(isFading: true);
+
+    try {
+      final audio = ref.read(chapterAudioForChapterProvider(_chapterId));
+      if (audio == null) {
+        _onFadeComplete();
+        return;
+      }
+
+      _originalVolume = audio.currentVolume;
+
+      final steps = (_kFadeWindow.inMilliseconds / _kFadeTick.inMilliseconds)
+          .ceil();
+      var currentStep = 0;
+
+      _fadeTimer?.cancel();
+      _fadeTimer = Timer.periodic(_kFadeTick, (timer) async {
+        if (_isDisposed) {
+          timer.cancel();
+          return;
+        }
+
+        currentStep++;
+        final progress = (currentStep / steps).clamp(0.0, 1.0);
+        final volume = (_originalVolume * (1.0 - progress)).clamp(0.0, 1.0);
+
+        await audio.setVolume(volume);
+
+        if (currentStep >= steps) {
+          timer.cancel();
+          await audio.setVolume(0.0);
+          await audio.pause();
+          await audio.setVolume(_originalVolume);
+          _onFadeComplete();
+        }
+      });
+    } catch (e) {
+      _onFadeComplete();
+    }
+  }
+
+  void _onFadeComplete() {
+    _fadeTimer?.cancel();
+    _fadeTimer = null;
+    _countdownTimer?.cancel();
+    _countdownTimer = null;
+    _endTime = null;
+
+    state = state.copyWith(
+      isActive: false,
+      remaining: Duration.zero,
+      isFading: false,
+    );
+  }
+
+  /// Cancels the sleep timer and restores volume.
+  Future<void> cancel() async {
+    _cancelTimers();
+    await _restoreVolume();
+
+    state = state.copyWith(
+      isActive: false,
+      remaining: Duration.zero,
+      isFading: false,
+    );
+  }
+
+  void _cancelTimers() {
+    _countdownTimer?.cancel();
+    _countdownTimer = null;
+    _fadeTimer?.cancel();
+    _fadeTimer = null;
+    _endTime = null;
+  }
+}

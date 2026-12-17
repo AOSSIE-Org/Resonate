@@ -110,6 +110,7 @@ class _VerifyChapterDetailsPageState
           .read(createStoryProvider.notifier)
           .buildRecordedChapter(
             chapterId: model.id,
+            storyId: model.storyId,
             title: titleController.text,
             description: aboutController.text,
             coverImgPath:
@@ -138,11 +139,7 @@ class _VerifyChapterDetailsPageState
       router.go(RoutePaths.tabview);
     } catch (e) {
       if (mounted) setState(() => _isCreating = false);
-      customSnackbar(
-        l10n.error,
-        storiesFailureMessage(e, l10n),
-        LogType.error,
-      );
+      customSnackbar(l10n.error, storiesFailureMessage(e, l10n), LogType.error);
     }
   }
 

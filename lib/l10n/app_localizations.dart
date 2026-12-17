@@ -3400,6 +3400,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Decline'**
   String get eulaDecline;
+
+  /// Title for the sleep timer feature.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep Timer'**
+  String get sleepTimer;
+
+  /// Subtitle explaining the sleep timer feature.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop playback after a set time'**
+  String get sleepTimerSubtitle;
+
+  /// Preset option for 15 minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'15 minutes'**
+  String get sleepTimer15m;
+
+  /// Preset option for 30 minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'30 minutes'**
+  String get sleepTimer30m;
+
+  /// Preset option for 45 minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'45 minutes'**
+  String get sleepTimer45m;
+
+  /// Preset option for 60 minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'60 minutes'**
+  String get sleepTimer60m;
+
+  /// Custom duration option.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get sleepTimerCustom;
+
+  /// Option to stop at end of current chapter.
+  ///
+  /// In en, this message translates to:
+  /// **'End of Chapter'**
+  String get sleepTimerEndOfChapter;
+
+  /// Label shown when sleep timer is running.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep timer active'**
+  String get sleepTimerActive;
+
+  /// Button to cancel the sleep timer.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get sleepTimerCancel;
+
+  /// Button to set the sleep timer.
+  ///
+  /// In en, this message translates to:
+  /// **'Set'**
+  String get sleepTimerSet;
+
+  /// Label for hours in custom duration picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours'**
+  String get sleepTimerHours;
+
+  /// Label for minutes in custom duration picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes'**
+  String get sleepTimerMinutes;
+
+  /// Label shown during fade out.
+  ///
+  /// In en, this message translates to:
+  /// **'Fading out…'**
+  String get sleepTimerFadeOut;
+
+  /// Compact label shown in the active sleep timer pill during fade-out.
+  ///
+  /// In en, this message translates to:
+  /// **'Fading...'**
+  String get sleepTimerFadingShort;
+
+  /// Compact preset chip label for 15 minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'15m'**
+  String get sleepTimer15mShort;
+
+  /// Compact preset chip label for 30 minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'30m'**
+  String get sleepTimer30mShort;
+
+  /// Compact preset chip label for 45 minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'45m'**
+  String get sleepTimer45mShort;
+
+  /// Compact preset chip label for 60 minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'60m'**
+  String get sleepTimer60mShort;
+
+  /// Remaining chapter time label on the End of Chapter option.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} left'**
+  String sleepTimerLeft(String time);
+
+  /// Minimum duration label on the sleep timer slider.
+  ///
+  /// In en, this message translates to:
+  /// **'1 min'**
+  String get sleepTimerMinRange;
+
+  /// Maximum duration label on the sleep timer slider.
+  ///
+  /// In en, this message translates to:
+  /// **'2 hours'**
+  String get sleepTimerMaxRange;
+
+  /// Title for the gentle fade-out toggle in sleep timer setup.
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle fade-out'**
+  String get sleepTimerGentleFadeOut;
+
+  /// Subtitle explaining the gentle fade-out toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower volume during the last 30 seconds'**
+  String get sleepTimerGentleFadeOutDesc;
+
+  /// Primary CTA button to start the sleep timer.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Timer'**
+  String get sleepTimerStart;
+
+  /// Subtitle shown in the active sleep timer sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your chapter will pause when time runs out'**
+  String get sleepTimerActiveSubtitle;
+
+  /// Uppercase label below the remaining countdown.
+  ///
+  /// In en, this message translates to:
+  /// **'REMAINING'**
+  String get sleepTimerRemaining;
+
+  /// Status pill text indicating when fade-out begins.
+  ///
+  /// In en, this message translates to:
+  /// **'Fade-out starts at 00:30'**
+  String get sleepTimerFadeStartsAt;
+
+  /// Status pill text when gentle fade-out is disabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Fade-out off'**
+  String get sleepTimerFadeOff;
+
+  /// Button to add 5 minutes to the active sleep timer.
+  ///
+  /// In en, this message translates to:
+  /// **'+5 min'**
+  String get sleepTimerExtend5m;
+
+  /// Button to add 10 minutes to the active sleep timer.
+  ///
+  /// In en, this message translates to:
+  /// **'+10 min'**
+  String get sleepTimerExtend10m;
+
+  /// Button to cancel an active sleep timer.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Timer'**
+  String get sleepTimerCancelTimer;
+
+  /// Footer note in the active sleep timer sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback volume returns to normal when cancelled.'**
+  String get sleepTimerCancelNote;
 }
 
 class _AppLocalizationsDelegate
