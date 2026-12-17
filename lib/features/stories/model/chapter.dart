@@ -2,6 +2,7 @@ import 'dart:ui';
 
 class Chapter {
   final String chapterId;
+  final String storyId;
   final String title;
   final String coverImageUrl;
   final String description;
@@ -12,6 +13,7 @@ class Chapter {
 
   const Chapter({
     required this.chapterId,
+    this.storyId = '',
     required this.title,
     required this.coverImageUrl,
     required this.description,

@@ -40,7 +40,7 @@ final class CreateStoryProvider extends $NotifierProvider<CreateStory, void> {
   }
 }
 
-String _$createStoryHash() => r'76b145f22c432e784ef28cc3051f623d9532698c';
+String _$createStoryHash() => r'e00a2535fe79f4b02dda01cefa47207bb5e27c96';
 
 abstract class _$CreateStory extends $Notifier<void> {
   void build();

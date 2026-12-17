@@ -27,6 +27,8 @@ class _ChapterPlayPageState extends ConsumerState<ChapterPlayPage> {
           audioUrl: widget.chapter.audioFileUrl,
           lyrics: widget.chapter.lyrics,
           duration: Duration(milliseconds: widget.chapter.playDuration),
+          chapterId: widget.chapter.chapterId,
+          storyId: widget.chapter.storyId,
         );
   }
 
@@ -199,7 +201,7 @@ class _ChapterPlayerHeaderDelegate extends SliverPersistentHeaderDelegate {
   }
 
   @override
-  double get maxExtent => 450;
+  double get maxExtent => 480;
 
   @override
   double get minExtent => 120;

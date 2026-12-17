@@ -30,6 +30,7 @@ class _RecordedChapterRepository extends FakeStoriesRepository {
   @override
   Future<Chapter> buildRecordedChapter({
     required String chapterId,
+    String storyId = '',
     required String title,
     required String description,
     required String coverImgPath,
