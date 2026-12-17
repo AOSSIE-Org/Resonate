@@ -142,10 +142,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     );
   }
 
-  Future<void> _pickAndSet(
-    ImagePickSource source,
-    AppLocalizations l10n,
-  ) async {
+  Future<void> _pickAndSet(ImagePickSource source, AppLocalizations l10n) async {
     AppUtils.showBlurredLoaderDialog(context);
     try {
       final path = await ref
@@ -154,9 +151,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
       if (path == null) return;
       final cropped = await _cropImage(path, l10n);
       if (cropped != null) {
-        ref
-            .read(editProfileProvider.notifier)
-            .setProfileImagePath(cropped.path);
+        ref.read(editProfileProvider.notifier).setProfileImagePath(cropped.path);
       }
     } catch (e) {
       log(e.toString());
@@ -170,9 +165,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     final l10n = AppLocalizations.of(context)!;
     final view = View.of(context);
     try {
-      final result = await ref
-          .read(editProfileProvider.notifier)
-          .saveProfile(
+      final result = await ref.read(editProfileProvider.notifier).saveProfile(
             name: _nameController.text,
             username: _usernameController.text,
             links: _linkValues(),
@@ -190,11 +183,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
           ui.TextDirection.ltr,
         );
       } else {
-        customSnackbar(
-          l10n.profileUpToDate,
-          l10n.noChangesToSave,
-          LogType.info,
-        );
+        customSnackbar(l10n.profileUpToDate, l10n.noChangesToSave, LogType.info);
         SemanticsService.sendAnnouncement(
           view,
           l10n.noChangesToSave,
@@ -204,11 +193,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     } catch (e) {
       if (!mounted) return;
       customSnackbar(l10n.error, e.toString(), LogType.error);
-      SemanticsService.sendAnnouncement(
-        view,
-        e.toString(),
-        ui.TextDirection.ltr,
-      );
+      SemanticsService.sendAnnouncement(view, e.toString(), ui.TextDirection.ltr);
     }
   }
 
@@ -433,14 +418,11 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                       child: Semantics(
                         label: l10n.uploadProfilePicture,
                         child: GestureDetector(
-                          onTap: () => _showImageSourceSheet(
-                            l10n,
-                            user?.profileImageUrl,
-                          ),
+                          onTap: () =>
+                              _showImageSourceSheet(l10n, user?.profileImageUrl),
                           child: CircleAvatar(
-                            backgroundColor: Theme.of(
-                              context,
-                            ).colorScheme.primary,
+                            backgroundColor:
+                                Theme.of(context).colorScheme.primary,
                             child: Icon(
                               Icons.edit,
                               color: Theme.of(context).colorScheme.onPrimary,
@@ -498,14 +480,14 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                               ),
                             )
                           : state.usernameAvailable
-                          ? const Icon(
-                              Icons.verified_outlined,
-                              color: Colors.green,
-                            )
-                          : Icon(
-                              Icons.close,
-                              color: Theme.of(context).colorScheme.error,
-                            ),
+                              ? const Icon(
+                                  Icons.verified_outlined,
+                                  color: Colors.green,
+                                )
+                              : Icon(
+                                  Icons.close,
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
                     ),
                   ),
                   SizedBox(height: UiSizes.height_20),
@@ -559,13 +541,11 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                           : null,
                       child: state.isLoading
                           ? Center(
-                              child:
-                                  LoadingAnimationWidget.horizontalRotatingDots(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onPrimary,
-                                    size: UiSizes.size_40,
-                                  ),
+                              child: LoadingAnimationWidget
+                                  .horizontalRotatingDots(
+                                color: Theme.of(context).colorScheme.onPrimary,
+                                size: UiSizes.size_40,
+                              ),
                             )
                           : Text(l10n.saveChanges),
                     ),
