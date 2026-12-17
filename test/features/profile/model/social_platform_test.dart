@@ -90,4 +90,23 @@ void main() {
       expect(SocialLinks.detectPlatform(''), isNull);
     });
   });
+  group('SocialLinks.dedupKey', () {
+    test('ignores scheme and host casing', () {
+      expect(
+        SocialLinks.dedupKey('HTTPS://Example.COM/profile'),
+        SocialLinks.dedupKey('https://example.com/profile'),
+      );
+    });
+
+    test('keeps path and query casing', () {
+      expect(
+        SocialLinks.dedupKey('https://example.com/Profile'),
+        isNot(SocialLinks.dedupKey('https://example.com/profile')),
+      );
+      expect(
+        SocialLinks.dedupKey('https://example.com/p?id=A'),
+        isNot(SocialLinks.dedupKey('https://example.com/p?id=a')),
+      );
+    });
+  });
 }

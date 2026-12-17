@@ -56,10 +56,32 @@ void main() {
       ]);
     });
 
-    test('drops duplicates regardless of case, keeping the first', () {
-      expect(notifier().cleanLinks(['Twitter.com/me', 'twitter.com/me']), [
-        'https://Twitter.com/me',
-      ]);
+    test(
+      'drops duplicates that differ only by host case, keeping the first',
+      () {
+        expect(notifier().cleanLinks(['Twitter.com/me', 'twitter.com/me']), [
+          'https://Twitter.com/me',
+        ]);
+      },
+    );
+    test('keeps links whose paths differ only by case', () {
+      expect(
+        notifier().cleanLinks([
+          'https://example.com/Profile',
+          'https://example.com/profile',
+        ]),
+        ['https://example.com/Profile', 'https://example.com/profile'],
+      );
+    });
+
+    test('still drops links that differ only by scheme or host case', () {
+      expect(
+        notifier().cleanLinks([
+          'https://Example.com/profile',
+          'HTTPS://example.COM/profile',
+        ]),
+        ['https://Example.com/profile'],
+      );
     });
   });
 

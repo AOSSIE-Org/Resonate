@@ -31,10 +31,9 @@ class EditProfile extends _$EditProfile {
 
   Future<bool> isUsernameAvailable(String username) {
     final user = ref.read(currentUserProvider);
-    return ref.read(profileRepositoryProvider).isUsernameAvailable(
-          username,
-          currentUsername: user?.userName,
-        );
+    return ref
+        .read(profileRepositoryProvider)
+        .isUsernameAvailable(username, currentUsername: user?.userName);
   }
 
   bool isDisplayNameChanged(String name) {
@@ -51,13 +50,14 @@ class EditProfile extends _$EditProfile {
       state.profileImagePath != null || state.removeImage;
 
   /// Normalises raw field values: trims, adds https, drops blanks and
-  /// case-insensitive duplicates, and keeps the original order.
+  /// duplicates (scheme and host are compared case-insensitively, paths and
+  /// queries are not), and keeps the original order.
   List<String> cleanLinks(List<String> raw) {
     final seen = <String>{};
     final result = <String>[];
     for (final input in raw) {
       final link = SocialLinks.normalize(input);
-      if (link.isEmpty || !seen.add(link.toLowerCase())) continue;
+      if (link.isEmpty || !seen.add(SocialLinks.dedupKey(link))) continue;
       result.add(link);
     }
     return result;

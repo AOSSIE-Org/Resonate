@@ -40,6 +40,21 @@ abstract final class SocialLinks {
     return _scheme.hasMatch(trimmed) ? trimmed : 'https://$trimmed';
   }
 
+  /// Key used to spot duplicate links. Scheme and host are case-insensitive,
+  /// but paths and queries are not (example.com/Profile and
+  /// example.com/profile can be different pages), so only the first two are
+  /// lowercased.
+  static String dedupKey(String link) {
+    final uri = Uri.tryParse(link);
+    if (uri == null || uri.host.isEmpty) return link;
+    final userInfo = uri.userInfo.isEmpty ? '' : '${uri.userInfo}@';
+    final port = uri.hasPort ? ':${uri.port}' : '';
+    final query = uri.hasQuery ? '?${uri.query}' : '';
+    final fragment = uri.hasFragment ? '#${uri.fragment}' : '';
+    return '${uri.scheme.toLowerCase()}://$userInfo${uri.host.toLowerCase()}'
+        '$port${uri.path}$query$fragment';
+  }
+
   /// Whether [input] is a usable http(s) link.
   static bool isValid(String input) {
     final value = input.trim();
