@@ -1914,4 +1914,30 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get eulaDecline => 'Decline';
+
+  @override
+  String get socialLinks => 'Social links';
+
+  @override
+  String socialLinkNumber(int number) {
+    return 'Link $number';
+  }
+
+  @override
+  String get addSocialLink => 'Add link';
+
+  @override
+  String get removeSocialLink => 'Remove link';
+
+  @override
+  String get invalidSocialLink =>
+      'Enter a valid link, like twitter.com/username';
+
+  @override
+  String socialLinkLimitReached(int max) {
+    return 'You can add up to $max links. Remove one to add another.';
+  }
+
+  @override
+  String get couldNotOpenLink => 'Could not open this link.';
 }

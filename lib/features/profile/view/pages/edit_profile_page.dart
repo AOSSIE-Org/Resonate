@@ -12,6 +12,8 @@ import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:resonate/features/auth/view/string_validators.dart';
 import 'package:resonate/features/auth/data/current_user.dart';
 import 'package:resonate/features/profile/model/edit_profile_state.dart';
+import 'package:resonate/features/profile/model/social_platform.dart';
+import 'package:resonate/features/profile/view/widgets/social_platform_icon.dart';
 import 'package:resonate/features/profile/viewmodel/edit_profile_notifier.dart';
 import 'package:resonate/l10n/app_localizations.dart';
 import 'package:resonate/features/theme/viewmodel/theme_notifier.dart';
@@ -21,6 +23,7 @@ import 'package:resonate/utils/enums/log_type.dart';
 import 'package:resonate/utils/ui_sizes.dart';
 import 'package:resonate/utils/utils.dart';
 import 'package:resonate/shared/widgets/snackbar.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 class EditProfilePage extends ConsumerStatefulWidget {
   const EditProfilePage({super.key});
@@ -29,11 +32,23 @@ class EditProfilePage extends ConsumerStatefulWidget {
   ConsumerState<EditProfilePage> createState() => _EditProfilePageState();
 }
 
+/// One editable social link row. The id keeps rows stable when one above it
+/// is removed.
+class _LinkField {
+  _LinkField(this.id, String text)
+    : controller = TextEditingController(text: text);
+
+  final int id;
+  final TextEditingController controller;
+}
+
 class _EditProfilePageState extends ConsumerState<EditProfilePage> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _usernameController = TextEditingController();
   final _debouncer = Debouncer(milliseconds: 800);
+  final List<_LinkField> _links = [];
+  int _nextLinkId = 0;
 
   @override
   void initState() {
@@ -41,6 +56,9 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     final user = ref.read(currentUserProvider);
     _nameController.text = (user?.displayName ?? '').trim();
     _usernameController.text = (user?.userName ?? '').trim();
+    for (final link in user?.socialLinks ?? const <String>[]) {
+      _links.add(_LinkField(_nextLinkId++, link));
+    }
   }
 
   @override
@@ -48,14 +66,41 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     _nameController.dispose();
     _usernameController.dispose();
     _debouncer.dispose();
+    for (final link in _links) {
+      link.controller.dispose();
+    }
     super.dispose();
   }
+
+  List<String> _linkValues() =>
+      _links.map((link) => link.controller.text).toList();
 
   bool _hasUnsavedChanges() {
     final notifier = ref.read(editProfileProvider.notifier);
     return notifier.isProfilePictureChanged() ||
         notifier.isUsernameChanged(_usernameController.text) ||
-        notifier.isDisplayNameChanged(_nameController.text);
+        notifier.isDisplayNameChanged(_nameController.text) ||
+        notifier.isLinksChanged(_linkValues());
+  }
+
+  void _addLink(AppLocalizations l10n) {
+    if (_links.length >= SocialLinks.maxLinks) {
+      customSnackbar(
+        l10n.socialLinks,
+        l10n.socialLinkLimitReached(SocialLinks.maxLinks),
+        LogType.info,
+      );
+      return;
+    }
+    setState(() => _links.add(_LinkField(_nextLinkId++, '')));
+  }
+
+  void _removeLink(_LinkField field) {
+    setState(() => _links.remove(field));
+    // The field is still on screen for this frame, so dispose after it.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => field.controller.dispose(),
+    );
   }
 
   void _onUsernameChanged(String value, AppLocalizations l10n) {
@@ -123,6 +168,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
       final result = await ref.read(editProfileProvider.notifier).saveProfile(
             name: _nameController.text,
             username: _usernameController.text,
+            links: _linkValues(),
           );
       if (!mounted) return;
       if (result == EditProfileSaveResult.saved) {
@@ -301,6 +347,37 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     return NetworkImage(profileImageUrl);
   }
 
+  Widget _buildLinkField(int index, _LinkField field, AppLocalizations l10n) {
+    // Recognised from the first letters of the domain, before ".com" is typed.
+    final platform = SocialLinks.detectPlatform(field.controller.text);
+    return Padding(
+      key: ValueKey(field.id),
+      padding: EdgeInsets.only(bottom: UiSizes.height_20),
+      child: TextFormField(
+        controller: field.controller,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
+        keyboardType: TextInputType.url,
+        autocorrect: false,
+        // Rebuilds the label and icon, and the unsaved-changes guard.
+        onChanged: (_) => setState(() {}),
+        validator: (value) {
+          final text = (value ?? '').trim();
+          if (text.isEmpty || SocialLinks.isValid(text)) return null;
+          return l10n.invalidSocialLink;
+        },
+        decoration: InputDecoration(
+          labelText: platform?.label ?? l10n.socialLinkNumber(index + 1),
+          prefixIcon: FaIcon(socialPlatformIcon(platform)),
+          suffixIcon: IconButton(
+            tooltip: l10n.removeSocialLink,
+            icon: const Icon(Icons.remove_circle_outline),
+            onPressed: () => _removeLink(field),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -414,6 +491,28 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                     ),
                   ),
                   SizedBox(height: UiSizes.height_20),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      l10n.socialLinks,
+                      style: TextStyle(
+                        fontSize: UiSizes.size_16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: UiSizes.height_10),
+                  for (var i = 0; i < _links.length; i++)
+                    _buildLinkField(i, _links[i], l10n),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: () => _addLink(l10n),
+                      icon: const Icon(Icons.add),
+                      label: Text(l10n.addSocialLink),
+                    ),
+                  ),
+                  SizedBox(height: UiSizes.height_20),
                   SizedBox(
                     width: double.maxFinite,
                     child: OutlinedButton(
@@ -451,6 +550,9 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                           : Text(l10n.saveChanges),
                     ),
                   ),
+                  // The keyboard is not resized around, so leave room to
+                  // scroll the last field above it.
+                  SizedBox(height: MediaQuery.of(context).viewInsets.bottom),
                 ],
               ),
             ),

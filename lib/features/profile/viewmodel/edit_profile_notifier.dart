@@ -2,6 +2,7 @@ import 'package:resonate/features/auth/data/repositories/auth_repository.dart';
 import 'package:resonate/features/auth/data/current_user.dart';
 import 'package:resonate/features/profile/data/repositories/profile_repository.dart';
 import 'package:resonate/features/profile/model/edit_profile_state.dart';
+import 'package:resonate/features/profile/model/social_platform.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'generated/edit_profile_notifier.g.dart';
@@ -49,9 +50,35 @@ class EditProfile extends _$EditProfile {
   bool isProfilePictureChanged() =>
       state.profileImagePath != null || state.removeImage;
 
+  /// Normalises raw field values: trims, adds https, drops blanks and
+  /// duplicates (scheme and host are compared case-insensitively, paths and
+  /// queries are not), and keeps the original order.
+  List<String> cleanLinks(List<String> raw) {
+    final seen = <String>{};
+    final result = <String>[];
+    for (final input in raw) {
+      final link = SocialLinks.normalize(input);
+      if (link.isEmpty || !seen.add(SocialLinks.dedupKey(link))) continue;
+      result.add(link);
+    }
+    return result;
+  }
+
+  bool isLinksChanged(List<String> raw) {
+    final saved =
+        ref.read(currentUserProvider)?.socialLinks ?? const <String>[];
+    final next = cleanLinks(raw);
+    if (saved.length != next.length) return true;
+    for (var i = 0; i < next.length; i++) {
+      if (saved[i] != next[i]) return true;
+    }
+    return false;
+  }
+
   Future<EditProfileSaveResult> saveProfile({
     required String name,
     required String username,
+    List<String>? links,
   }) async {
     final user = ref.read(currentUserProvider);
     if (user == null) return EditProfileSaveResult.noChange;
@@ -63,7 +90,9 @@ class EditProfile extends _$EditProfile {
     final pictureChanged = isProfilePictureChanged();
     final usernameChanged = isUsernameChanged(username);
     final displayNameChanged = isDisplayNameChanged(name);
-    final changed = pictureChanged || usernameChanged || displayNameChanged;
+    final linksChanged = links != null && isLinksChanged(links);
+    final changed =
+        pictureChanged || usernameChanged || displayNameChanged || linksChanged;
 
     state = state.copyWith(isLoading: true);
     try {
@@ -102,6 +131,11 @@ class EditProfile extends _$EditProfile {
       if (displayNameChanged) {
         await repo.updateDisplayName(uid: user.uid, name: trimmedName);
       }
+
+      if (linksChanged) {
+        await repo.updateSocialLinks(uid: user.uid, links: cleanLinks(links));
+      }
+
       if (changed) {
         await ref.read(authRepositoryProvider).refresh();
       }

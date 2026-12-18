@@ -2508,5 +2508,45 @@
     "eulaDecline": "Decline",
     "@eulaDecline": {
         "description": "Button that rejects the End User License Agreement; declining signs the user out."
+    },
+    "socialLinks": "Social links",
+    "@socialLinks": {
+        "description": "Section title above the social media links on the edit profile screen."
+    },
+    "socialLinkNumber": "Link {number}",
+    "@socialLinkNumber": {
+        "description": "Default label of a social link field before the platform is recognised.",
+        "placeholders": {
+            "number": {
+                "type": "int",
+                "example": "1"
+            }
+        }
+    },
+    "addSocialLink": "Add link",
+    "@addSocialLink": {
+        "description": "Button text to add another social media link field on the edit profile screen."
+    },
+    "removeSocialLink": "Remove link",
+    "@removeSocialLink": {
+        "description": "Tooltip for the button that removes a social media link field."
+    },
+    "invalidSocialLink": "Enter a valid link, like twitter.com/username",
+    "@invalidSocialLink": {
+        "description": "Validation error shown when a social media link is not a valid web address."
+    },
+    "socialLinkLimitReached": "You can add up to {max} links. Remove one to add another.",
+    "@socialLinkLimitReached": {
+        "description": "Message shown when the user tries to add more social media links than allowed.",
+        "placeholders": {
+            "max": {
+                "type": "int",
+                "example": "7"
+            }
+        }
+    },
+    "couldNotOpenLink": "Could not open this link.",
+    "@couldNotOpenLink": {
+        "description": "Error message shown when tapping a social media link on a profile fails."
     }
 }

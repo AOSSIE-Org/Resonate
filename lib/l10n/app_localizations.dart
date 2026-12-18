@@ -3400,6 +3400,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Decline'**
   String get eulaDecline;
+
+  /// Section title above the social media links on the edit profile screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Social links'**
+  String get socialLinks;
+
+  /// Default label of a social link field before the platform is recognised.
+  ///
+  /// In en, this message translates to:
+  /// **'Link {number}'**
+  String socialLinkNumber(int number);
+
+  /// Button text to add another social media link field on the edit profile screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Add link'**
+  String get addSocialLink;
+
+  /// Tooltip for the button that removes a social media link field.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove link'**
+  String get removeSocialLink;
+
+  /// Validation error shown when a social media link is not a valid web address.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid link, like twitter.com/username'**
+  String get invalidSocialLink;
+
+  /// Message shown when the user tries to add more social media links than allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add up to {max} links. Remove one to add another.'**
+  String socialLinkLimitReached(int max);
+
+  /// Error message shown when tapping a social media link on a profile fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open this link.'**
+  String get couldNotOpenLink;
 }
 
 class _AppLocalizationsDelegate

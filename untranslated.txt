@@ -152,7 +152,14 @@
     "eulaTitle",
     "eulaBody",
     "eulaAgree",
-    "eulaDecline"
+    "eulaDecline",
+    "socialLinks",
+    "socialLinkNumber",
+    "addSocialLink",
+    "removeSocialLink",
+    "invalidSocialLink",
+    "socialLinkLimitReached",
+    "couldNotOpenLink"
   ],
 
   "gu": [
@@ -337,14 +344,28 @@
     "eulaTitle",
     "eulaBody",
     "eulaAgree",
-    "eulaDecline"
+    "eulaDecline",
+    "socialLinks",
+    "socialLinkNumber",
+    "addSocialLink",
+    "removeSocialLink",
+    "invalidSocialLink",
+    "socialLinkLimitReached",
+    "couldNotOpenLink"
   ],
 
   "hi": [
     "eulaTitle",
     "eulaBody",
     "eulaAgree",
-    "eulaDecline"
+    "eulaDecline",
+    "socialLinks",
+    "socialLinkNumber",
+    "addSocialLink",
+    "removeSocialLink",
+    "invalidSocialLink",
+    "socialLinkLimitReached",
+    "couldNotOpenLink"
   ],
 
   "kn": [
@@ -519,7 +540,14 @@
     "eulaTitle",
     "eulaBody",
     "eulaAgree",
-    "eulaDecline"
+    "eulaDecline",
+    "socialLinks",
+    "socialLinkNumber",
+    "addSocialLink",
+    "removeSocialLink",
+    "invalidSocialLink",
+    "socialLinkLimitReached",
+    "couldNotOpenLink"
   ],
 
   "ml": [
@@ -663,7 +691,14 @@
     "eulaTitle",
     "eulaBody",
     "eulaAgree",
-    "eulaDecline"
+    "eulaDecline",
+    "socialLinks",
+    "socialLinkNumber",
+    "addSocialLink",
+    "removeSocialLink",
+    "invalidSocialLink",
+    "socialLinkLimitReached",
+    "couldNotOpenLink"
   ],
 
   "mr": [
@@ -807,14 +842,28 @@
     "eulaTitle",
     "eulaBody",
     "eulaAgree",
-    "eulaDecline"
+    "eulaDecline",
+    "socialLinks",
+    "socialLinkNumber",
+    "addSocialLink",
+    "removeSocialLink",
+    "invalidSocialLink",
+    "socialLinkLimitReached",
+    "couldNotOpenLink"
   ],
 
   "pa": [
     "eulaTitle",
     "eulaBody",
     "eulaAgree",
-    "eulaDecline"
+    "eulaDecline",
+    "socialLinks",
+    "socialLinkNumber",
+    "addSocialLink",
+    "removeSocialLink",
+    "invalidSocialLink",
+    "socialLinkLimitReached",
+    "couldNotOpenLink"
   ],
 
   "raj": [
@@ -974,7 +1023,14 @@
     "eulaTitle",
     "eulaBody",
     "eulaAgree",
-    "eulaDecline"
+    "eulaDecline",
+    "socialLinks",
+    "socialLinkNumber",
+    "addSocialLink",
+    "removeSocialLink",
+    "invalidSocialLink",
+    "socialLinkLimitReached",
+    "couldNotOpenLink"
   ],
 
   "ta": [
@@ -1125,6 +1181,13 @@
     "eulaTitle",
     "eulaBody",
     "eulaAgree",
-    "eulaDecline"
+    "eulaDecline",
+    "socialLinks",
+    "socialLinkNumber",
+    "addSocialLink",
+    "removeSocialLink",
+    "invalidSocialLink",
+    "socialLinkLimitReached",
+    "couldNotOpenLink"
   ]
 }
