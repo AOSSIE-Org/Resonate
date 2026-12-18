@@ -31,9 +31,10 @@ class EditProfile extends _$EditProfile {
 
   Future<bool> isUsernameAvailable(String username) {
     final user = ref.read(currentUserProvider);
-    return ref
-        .read(profileRepositoryProvider)
-        .isUsernameAvailable(username, currentUsername: user?.userName);
+    return ref.read(profileRepositoryProvider).isUsernameAvailable(
+          username,
+          currentUsername: user?.userName,
+        );
   }
 
   bool isDisplayNameChanged(String name) {
