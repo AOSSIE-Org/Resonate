@@ -74,7 +74,7 @@ With social voice platforms like Spotify, Clubhouse, and Twitter Spaces experien
 | Document | What it covers |
 | --- | --- |
 | [ONBOARDING.md](ONBOARDING.md) | Full development setup, including the backend |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | How to report issues, open PRs, and structure commits |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | AOSSIE's contribution guide: issues, PRs and commits |
 | [MAINTAINERS.md](MAINTAINERS.md) | Who reviews and merges changes |
 | [AGENTS.md](AGENTS.md) | Repository conventions for AI coding agents |
 | [TRANSLATIONS.md](TRANSLATIONS.md) | Adding or improving a translation |
@@ -105,6 +105,32 @@ dart run custom_lint     # Riverpod lints — `flutter analyze` does not run the
 flutter test             # full test suite
 ```
 
+Pull requests go to the `dev` branch only.
+
+### Code Style
+
+- Follow the Dart coding style conventions.
+- Ensure code is properly formatted by using `dartfmt`.
+
+### Releasing (version bumps)
+
+Feature PRs into `dev` do **not** need a version bump — if every contributor edited the same line,
+`pubspec.yaml` would conflict constantly.
+
+A release PR (`dev` → `master`) does. Both stores reject an upload whose build number is not higher
+than the last one they accepted, and Flutter takes that number from the `+<build>` half of
+`version:` in `pubspec.yaml`:
+
+```yaml
+version: 3.0.0+7   # 3.0.0 -> versionName / CFBundleShortVersionString
+                   # +7    -> versionCode / CFBundleVersion, must always increase
+```
+
+[`version-check.yml`](.github/workflows/version-check.yml) enforces this: it compares `version:`
+against the base branch and fails the PR if the build number did not go up. It skips automatically
+when a PR touches no shippable code (docs, workflows), and can be bypassed with the
+`skip-version-check` label.
+
 ## ▶️ Play Store Feature Graphic
 
 <div align="center">
@@ -134,7 +160,7 @@ flutter test             # full test suite
 
 :star: Don't forget to star this repository if you find it useful! :star:
 
-Thank you for considering contributing to this project! Contributions are highly appreciated and welcomed. (Please contribute to the `dev` branch.) To ensure smooth collaboration, refer to the Contribution Guidelines(https://github.com/AOSSIE-Org/Resonate/blob/master/CONTRIBUTING.md).
+Thank you for considering contributing to this project! Contributions are highly appreciated and welcomed. (Please contribute to the `dev` branch.) To ensure smooth collaboration, refer to the [Contribution Guidelines](CONTRIBUTING.md).
 
 We appreciate your contributions and look forward to working with you to make this project even better!
 
