@@ -26,6 +26,8 @@ class PairChat extends _$PairChat {
   StreamSubscription<RealtimeMessage>? _activePairSub;
   StreamSubscription<RealtimeMessage>? _newUsersSub;
 
+  int _requestGeneration = 0;
+
   @override
   PairChatState build() {
     ref.onDispose(_cancelSubs);
@@ -33,7 +35,10 @@ class PairChat extends _$PairChat {
   }
 
   Future<void> reset() async {
+    ++_requestGeneration;
+
     state = const PairChatState();
+
     await _cancelSubs();
   }
 
@@ -50,11 +55,13 @@ class PairChat extends _$PairChat {
   }
 
   Future<void> quickMatch() async {
+    final generation = ++_requestGeneration;
     final me = ref.read(requireUserProvider);
+    final repo = ref.read(pairChatRepositoryProvider);
+
     _listenForActivePair();
 
-    final requestDocId =
-        await ref.read(pairChatRepositoryProvider).createPairRequest(
+    final requestDocId = await repo.createPairRequest(
       data: {
         'languageIso': state.languageIso,
         'isAnonymous': state.isAnonymous,
@@ -63,17 +70,26 @@ class PairChat extends _$PairChat {
         if (!state.isAnonymous) 'userName': me.userName,
       },
     );
+
+    if (!ref.mounted || generation != _requestGeneration) {
+      await _deleteCancelledRequest(repo, requestDocId);
+      return;
+    }
+
     state = state.copyWith(requestDocId: requestDocId);
   }
 
   Future<void> choosePartner() async {
+    final generation = ++_requestGeneration;
     final me = ref.read(requireUserProvider);
+    final repo = ref.read(pairChatRepositoryProvider);
+
     state = state.copyWith(isAnonymous: false);
+
     _listenForNewUsers();
     _listenForActivePair();
 
-    final requestDocId =
-        await ref.read(pairChatRepositoryProvider).createPairRequest(
+    final requestDocId = await repo.createPairRequest(
       data: {
         'languageIso': state.languageIso,
         'isAnonymous': false,
@@ -82,11 +98,27 @@ class PairChat extends _$PairChat {
         'profileImageUrl': me.profileImageUrl,
         'userName': me.userName,
         'name': me.displayName,
-        'userRating':
-            me.ratingCount == 0 ? 0 : me.ratingTotal / me.ratingCount,
+        'userRating': me.ratingCount == 0 ? 0 : me.ratingTotal / me.ratingCount,
       },
     );
+
+    if (!ref.mounted || generation != _requestGeneration) {
+      await _deleteCancelledRequest(repo, requestDocId);
+      return;
+    }
+
     state = state.copyWith(requestDocId: requestDocId);
+  }
+
+  Future<void> _deleteCancelledRequest(
+    PairChatRepository repo,
+    String requestDocId,
+  ) async {
+    try {
+      await repo.deletePairRequest(requestDocId);
+    } catch (e) {
+      log('Deleting cancelled pair request failed: $e');
+    }
   }
 
   Future<void> convertToRandom() async {
@@ -115,29 +147,31 @@ class PairChat extends _$PairChat {
 
   Future<void> pairWithSelectedUser(ResonateUser user) async {
     final me = ref.read(requireUserProvider);
-    await ref.read(pairChatRepositoryProvider).createActivePair(
-      uid1: me.uid,
-      uid2: user.uid!,
-      userName1: me.userName,
-      userName2: user.userName,
-      requestDocId1: state.requestDocId,
-      requestDocId2: user.docId,
-    );
+    await ref
+        .read(pairChatRepositoryProvider)
+        .createActivePair(
+          uid1: me.uid,
+          uid2: user.uid!,
+          userName1: me.userName,
+          userName2: user.userName,
+          requestDocId1: state.requestDocId,
+          requestDocId2: user.docId,
+        );
     // Both sides join through their own active-pair Realtime listener.
   }
 
   Future<void> cancelRequest() async {
+    ++_requestGeneration;
+
+    final repo = ref.read(pairChatRepositoryProvider);
     final requestDocId = state.requestDocId;
+
     state = state.copyWith(requestDocId: null);
+
     await _cancelSubs();
+
     if (requestDocId != null) {
-      try {
-        await ref
-            .read(pairChatRepositoryProvider)
-            .deletePairRequest(requestDocId);
-      } catch (e) {
-        log('Cancel pair request failed: $e');
-      }
+      await _deleteCancelledRequest(repo, requestDocId);
     }
   }
 

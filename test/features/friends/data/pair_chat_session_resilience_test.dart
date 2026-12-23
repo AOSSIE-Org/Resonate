@@ -170,6 +170,57 @@ void main() {
   });
 
   group('best-effort teardown', () {
+    test('a cancelled request cannot overwrite a newer request', () async {
+      final oldRequest = Completer<Row>();
+      var calls = 0;
+
+      when(
+        tables.createRow(
+          databaseId: anyNamed('databaseId'),
+          tableId: anyNamed('tableId'),
+          rowId: anyNamed('rowId'),
+          data: anyNamed('data'),
+        ),
+      ).thenAnswer((_) async {
+        calls++;
+
+        if (calls == 1) {
+          return await oldRequest.future;
+        }
+
+        return buildRow(id: 'new-request', data: const {});
+      });
+
+      final container = await buildContainer();
+      final notifier = container.read(pairChatProvider.notifier);
+
+      final oldMatching = notifier.quickMatch();
+
+      await notifier.cancelRequest();
+      await notifier.quickMatch();
+
+      oldRequest.complete(buildRow(id: 'old-request', data: const {}));
+
+      await oldMatching;
+
+      expect(container.read(pairChatProvider).requestDocId, 'new-request');
+
+      verify(
+        tables.deleteRow(
+          databaseId: databaseId,
+          tableId: pairRequestTableId,
+          rowId: 'old-request',
+        ),
+      ).called(1);
+
+      verifyNever(
+        tables.deleteRow(
+          databaseId: databaseId,
+          tableId: pairRequestTableId,
+          rowId: 'new-request',
+        ),
+      );
+    });
     test('a failed cancel does not throw', () async {
       final container = await buildContainer();
       await container.read(pairChatProvider.notifier).quickMatch();
@@ -201,6 +252,74 @@ void main() {
         container.read(pairChatProvider.notifier).endChat(),
         completes,
       );
+    });
+
+    test('cancelling a pending quick match deletes the late request', () async {
+      final pendingRequest = Completer<Row>();
+
+      when(
+        tables.createRow(
+          databaseId: anyNamed('databaseId'),
+          tableId: anyNamed('tableId'),
+          rowId: anyNamed('rowId'),
+          data: anyNamed('data'),
+        ),
+      ).thenAnswer((_) => pendingRequest.future);
+
+      final container = await buildContainer();
+      final notifier = container.read(pairChatProvider.notifier);
+
+      final matching = notifier.quickMatch();
+
+      await notifier.cancelRequest();
+
+      pendingRequest.complete(buildRow(id: 'late-request', data: const {}));
+
+      await matching;
+
+      expect(container.read(pairChatProvider).requestDocId, isNull);
+
+      verify(
+        tables.deleteRow(
+          databaseId: databaseId,
+          tableId: pairRequestTableId,
+          rowId: 'late-request',
+        ),
+      ).called(1);
+    });
+
+    test('cancelling partner selection deletes the late request', () async {
+      final pendingRequest = Completer<Row>();
+
+      when(
+        tables.createRow(
+          databaseId: anyNamed('databaseId'),
+          tableId: anyNamed('tableId'),
+          rowId: anyNamed('rowId'),
+          data: anyNamed('data'),
+        ),
+      ).thenAnswer((_) => pendingRequest.future);
+
+      final container = await buildContainer();
+      final notifier = container.read(pairChatProvider.notifier);
+
+      final matching = notifier.choosePartner();
+
+      await notifier.cancelRequest();
+
+      pendingRequest.complete(buildRow(id: 'late-request', data: const {}));
+
+      await matching;
+
+      expect(container.read(pairChatProvider).requestDocId, isNull);
+
+      verify(
+        tables.deleteRow(
+          databaseId: databaseId,
+          tableId: pairRequestTableId,
+          rowId: 'late-request',
+        ),
+      ).called(1);
     });
   });
 
