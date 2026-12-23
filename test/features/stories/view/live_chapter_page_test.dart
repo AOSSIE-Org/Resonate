@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:resonate/features/auth/data/current_user.dart';
 import 'package:resonate/features/live_audio/data/services/livekit_controller.dart';
+import 'package:resonate/features/live_audio/model/livekit_state.dart';
 import 'package:resonate/features/stories/model/live_chapter_attendees_model.dart';
 import 'package:resonate/features/stories/model/live_chapter_state.dart';
 import 'package:resonate/features/stories/view/pages/live_chapter_page.dart';
@@ -20,10 +21,28 @@ import 'package:resonate/utils/ui_sizes.dart';
 
 import 'stories_test_helpers.dart';
 
+class _SpyLiveChapter extends FakeLiveChapter {
+  _SpyLiveChapter(super.state);
+
+  int leaveCalls = 0;
+  int endCalls = 0;
+
+  @override
+  Future<void> leaveRoom() async => leaveCalls++;
+
+  @override
+  Future<void> endLiveChapter() async => endCalls++;
+}
+
+class _RecordingLiveKitController extends FakeLiveKitController {
+  @override
+  LiveKitState build() => super.build().copyWith(isRecording: true);
+}
 
 Future<void> pumpLiveChapterPage(
   WidgetTester tester, {
   required List<Override> overrides,
+  bool pushed = false,
 }) async {
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 3.0;
@@ -31,8 +50,12 @@ Future<void> pumpLiveChapterPage(
   addTearDown(tester.view.resetDevicePixelRatio);
 
   final router = GoRouter(
-    initialLocation: RoutePaths.liveChapterScreen,
+    initialLocation: pushed ? RoutePaths.tabview : RoutePaths.liveChapterScreen,
     routes: [
+      GoRoute(
+        path: RoutePaths.tabview,
+        builder: (_, _) => const SizedBox.shrink(),
+      ),
       GoRoute(
         path: RoutePaths.liveChapterScreen,
         builder: (context, _) {
@@ -66,6 +89,10 @@ Future<void> pumpLiveChapterPage(
       ),
     ),
   );
+  if (pushed) {
+    router.push(RoutePaths.liveChapterScreen);
+    await tester.pumpAndSettle();
+  }
 }
 
 LiveChapterAttendee attendee(String id, String name) =>
@@ -76,12 +103,16 @@ List<Override> liveChapterOverrides({
   String authorUid = 'author',
   List<LiveChapterAttendee> attendees = const [],
   bool isMicOn = false,
+  bool isRecording = false,
+  LiveChapter Function(LiveChapterState)? liveChapter,
 }) => [
   currentUserProvider.overrideWithValue(fakeAuthUser(uid: viewerUid)),
   requireUserProvider.overrideWithValue(fakeAuthUser(uid: viewerUid)),
-  liveKitControllerProvider.overrideWith(FakeLiveKitController.new),
+  liveKitControllerProvider.overrideWith(
+    isRecording ? _RecordingLiveKitController.new : FakeLiveKitController.new,
+  ),
   liveChapterProvider.overrideWith(
-    () => FakeLiveChapter(
+    () => (liveChapter ?? FakeLiveChapter.new)(
       LiveChapterState(
         isMicOn: isMicOn,
         model: fakeLiveChapterModel(
@@ -200,5 +231,61 @@ void main() {
 
     expect(find.text('Are you sure?'), findsOneWidget);
     expect(find.byType(LiveChapterPage), findsOneWidget);
+  });
+
+  group('system back', () {
+    late _SpyLiveChapter chapter;
+
+    Future<void> pressSystemBack(
+      WidgetTester tester, {
+      required String viewerUid,
+      bool isRecording = false,
+    }) async {
+      await pumpLiveChapterPage(
+        tester,
+        pushed: true,
+        overrides: liveChapterOverrides(
+          viewerUid: viewerUid,
+          isRecording: isRecording,
+          liveChapter: (state) => chapter = _SpyLiveChapter(state),
+        ),
+      );
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
+
+    testStoryWidget('asks first, and cancelling stays in the chapter', (
+      tester,
+    ) async {
+      await pressSystemBack(tester, viewerUid: 'u2');
+      expect(find.text('Are you sure?'), findsOneWidget);
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LiveChapterPage), findsOneWidget);
+      expect(chapter.leaveCalls, 0);
+    });
+
+    testStoryWidget('a listener who confirms leaves the room', (tester) async {
+      await pressSystemBack(tester, viewerUid: 'u2');
+
+      await tester.tap(find.text('Confirm'));
+      await tester.pumpAndSettle();
+
+      expect(chapter.leaveCalls, 1);
+      expect(chapter.endCalls, 0);
+    });
+
+    testStoryWidget('the author who confirms ends the chapter', (tester) async {
+      await pressSystemBack(tester, viewerUid: 'author', isRecording: true);
+
+      await tester.tap(find.text('Confirm'));
+      await tester.pumpAndSettle();
+
+      expect(chapter.endCalls, 1);
+      expect(chapter.leaveCalls, 0);
+      expect(find.byType(LiveChapterPage), findsNothing);
+    });
   });
 }
