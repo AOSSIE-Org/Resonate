@@ -2,17 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
-	<key>CFBundleLocalizations</key>
-	<array>
-		<string>hi</string>
-		<string>en</string>
-		<string>gu</string>
-		<string>kn</string>
-		<string>mr</string>
-		<string>or</string>
-	</array>
 	<key>CFBundleDisplayName</key>
 	<string>Resonate</string>
 	<key>CFBundleExecutable</key>
@@ -21,6 +14,20 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>bn</string>
+		<string>en</string>
+		<string>hi</string>
+		<string>gu</string>
+		<string>raj</string>
+		<string>kn</string>
+		<string>ml</string>
+		<string>mr</string>
+		<string>or</string>
+		<string>pa</string>
+		<string>ta</string>
+	</array>
 	<key>CFBundleName</key>
 	<string>resonate</string>
 	<key>CFBundlePackageType</key>
@@ -33,6 +40,42 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSAppleMusicUsageDescription</key>
+	<string>Resonate needs access to your media library so you can upload an existing audio file as a story chapter.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Resonate needs access to your camera so you can take a new profile picture without leaving the app.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Resonate needs access to your microphone so you can speak in live audio rooms, pair chats and calls with friends, and record story chapters.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Resonate needs access to your photos so you can choose a profile picture and cover art for the stories and chapters you publish.</string>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneClassName</key>
+					<string>UIWindowScene</string>
+					<key>UISceneConfigurationName</key>
+					<string>flutter</string>
+					<key>UISceneDelegateClassName</key>
+					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+					<key>UISceneStoryboardFile</key>
+					<string>Main</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+		<string>remote-notification</string>
+	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
@@ -52,21 +95,5 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
-	<key>CADisableMinimumFrameDurationOnPhone</key>
-	<true/>
-	<key>UIApplicationSupportsIndirectInputEvents</key>
-	<true/>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Photo Library Access Warning</string>
-	<key>NSCameraUsageDescription</key>
-	<string>Camera Access Warning</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>Resonate uses your microphone</string>
-	<key>NSAppleMusicUsageDescription</key>
-	<string>Allow access to music library to upload podcast files</string>
-	<key>UIBackgroundModes</key>
-	<array>
-		<string>audio</string>
-	</array>
 </dict>
 </plist>

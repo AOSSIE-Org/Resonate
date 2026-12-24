@@ -1,7 +1,7 @@
 <div align="center">
  <span>
- <img src="https://github.com/ShivamMenda/Resonate/assets/74780977/ca9e88d2-f4ca-4d8c-8a8a-289286b91e54" alt="Resonate logo" width="150" height="auto" />
-<img src="assets/images/aossie_logo.png" alt="Resonate logo" width="150" height="auto" />
+  <img src="assets/images/resonate_logo.png" alt="Resonate logo" width="150" height="auto" />
+  <img src="assets/images/aossie_logo.png" alt="AOSSIE logo" width="150" height="auto" />
  </span>
 
 # :microphone: Resonate - An Open Source Social Voice Platform
@@ -34,7 +34,11 @@
   
 [![License:GPL-3.0](https://img.shields.io/badge/License-GPL-yellow.svg)](https://opensource.org/license/gpl-3-0/)
 ![GitHub Org's stars](https://img.shields.io/github/stars/AOSSIE-Org/Resonate?style=social)
-[![Get it on Google Play](https://img.shields.io/badge/Get_it_on-Google_Play-00C851?style=for-the-badge&logo=google-play&logoColor=white)](https://play.google.com/store/apps/details?id=com.resonate.resonate)
+[![CI Status](https://img.shields.io/github/actions/workflow/status/AOSSIE-Org/Resonate/build_and_deploy.yml?branch=master&label=CI)](https://github.com/AOSSIE-Org/Resonate/actions/workflows/build_and_deploy.yml)
+
+<a href="https://play.google.com/store/apps/details?id=com.resonate.resonate" target="_blank">
+  <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" width="180" />
+</a>
 
 </div>
 
@@ -42,30 +46,76 @@ With social voice platforms like Spotify, Clubhouse, and Twitter Spaces experien
 
 ## :rocket: Features
 
-1. Real-time Audio Communication by joining rooms and talking to people.
-2. Ability to create rooms and moderate speakers and events.
-3. Create Scheduled Rooms and notify subscribers as reminders to join
-4. Listen to and Stories as chapters with synced lyrics, browse through entire catalog of stories following your favourate creators and waiting for their latest chapter/story releases. Post your own stories having chapters. (work in progess)
-5. Pair chatting to enable users to find random partners to talk to in the app.
-6. Friend People/Profiles enabling your self to talk on voice calls/realtime messaging with them (coming soon)
+1. **Live audio rooms** — join real-time conversations, or create your own and moderate speakers.
+2. **Scheduled rooms** — publish a room ahead of time and notify subscribers when it goes live.
+3. **In-room chat and polls** — text alongside the audio, plus live polls with voter avatars.
+4. **Stories** — listen to and publish multi-chapter audio stories with synced lyrics, browse the
+   catalogue, and follow creators for their next release.
+5. **Pair chat** — get matched with a random partner for a spontaneous one-to-one conversation.
+6. **Friends and voice calls** — add friends, see who's around, and call them directly.
+7. **Activity status** — online, do-not-disturb, in-room or invisible, so people know when you're
+   reachable.
+8. **Speaking indicators** — live waveform rings around the avatar of whoever is talking.
+9. **Interest-based discovery** — pick the topics you care about and find people and stories that
+   match them.
+10. **Badges and stats** — recognition earned for hosting, moderating and taking part.
+11. **Recorded chapters** — live chapters you host are archived on your device with their
+    transcript, so a session is never lost.
+12. **Miniplayer and picture-in-picture** — keep a room or call running while you use the rest of
+    the app, or the rest of the phone.
+13. **Feature flags** — hide the parts of the app you do not use.
+14. **Six themes and ten languages** — light and dark palettes, with the UI localised into English,
+    Hindi, Bengali, Marathi, Gujarati, Kannada, Malayalam, Punjabi, Rajasthani and Tamil.
 
 ## :computer: Technologies Used
 
-1.  **Flutter** - Mobile application
-2.  **Appwrite** - Authentication, Database, Storage and Cloud functions.
-3.  **LiveKit** - Web Real-Time Communication
+1.  **Flutter** — mobile application (Android and iOS)
+2.  **Appwrite** — authentication, database, storage and cloud functions
+3.  **LiveKit** — WebRTC real-time audio
+4.  **Riverpod** — state management, in an MVVM feature-first architecture
+5.  **Appwrite Messaging** — push notifications, delivered over MQTT
+6.  **Meilisearch** — search (optional)
 
 ## :link: Repository Links
 
 1. [Resonate Flutter App](https://github.com/AOSSIE-Org/Resonate)
 2. [Resonate Backend](https://github.com/AOSSIE-Org/Resonate-Backend)
 
+## :books: Documentation
+
+| Document | What it covers |
+| --- | --- |
+| [ONBOARDING.md](ONBOARDING.md) | Full development setup, including the backend |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to report issues, open PRs, and structure commits |
+| [MAINTAINERS.md](MAINTAINERS.md) | Who reviews and merges changes |
+| [AGENTS.md](AGENTS.md) | Repository conventions for AI coding agents |
+| [TRANSLATIONS.md](TRANSLATIONS.md) | Adding or improving a translation |
+| [brands/Brand.md](brands/Brand.md) | Logo, icons, colour palette and typography |
+| [SECURITY.md](SECURITY.md) | Reporting a vulnerability |
+| [BestPracticesChecklist.md](BestPracticesChecklist.md) | OpenSSF best-practices self-assessment |
+
 ## :four_leaf_clover: Getting Started
 
-Resonate is a wide project taking use of other software solutions like Appwrite and Livekit, starting up can be a little challenging
+Resonate is a broad project that makes use of other software solutions like Appwrite and Livekit, starting up can be a little challenging.
 
 We offer a guide for walking you through setting up the entire project, including a script that automates the set up of the backend environment for you.
-Please go through and strictly follow the [Onboarding Guide](https://github.com/AOSSIE-Org/Resonate/blob/master/ONBOARDING.md) for setting up the project for development and further contribution
+Please go through and strictly follow the [Onboarding Guide](ONBOARDING.md) for setting up the project for development and further contributions.
+
+Once the backend is up, the client side is standard Flutter:
+
+```bash
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs   # generated code
+flutter run --dart-define=APPWRITE_BASE_DOMAIN=<your-host>
+```
+
+Before opening a pull request:
+
+```bash
+flutter analyze          # lints
+dart run custom_lint     # Riverpod lints — `flutter analyze` does not run these
+flutter test             # full test suite
+```
 
 ## ▶️ Play Store Feature Graphic
 
@@ -96,7 +146,7 @@ Please go through and strictly follow the [Onboarding Guide](https://github.com/
 
 :star: Don't forget to star this repository if you find it useful! :star:
 
-Thank you for considering contributing to this project! Contributions are highly appreciated and welcomed (P.S. to the `dev` branch). To ensure a smooth collaboration, Refer to the [Contribution Guidelines](https://github.com/AOSSIE-Org/Resonate/blob/master/CONTRIBUTING.md).
+Thank you for considering contributing to this project! Contributions are highly appreciated and welcomed. (Please contribute to the `dev` branch.) To ensure smooth collaboration, refer to the [Contribution Guidelines](CONTRIBUTING.md).
 
 We appreciate your contributions and look forward to working with you to make this project even better!
 
@@ -104,8 +154,11 @@ By following these guidelines, we can maintain a productive and collaborative op
 
 ## :v: Maintainers
 
-- [Jaideep Prasad](https://github.com/jddeep)
 - [Chandan S Gowda](https://github.com/chandansgowda)
+- [Madhav Gupta](https://github.com/M4dhav)
+- [Mayank](https://github.com/Mayank4352)
+
+See [MAINTAINERS.md](MAINTAINERS.md) for what maintainers do and how to get a review.
 
 ## :mailbox: Communication Channels
 
@@ -119,7 +172,7 @@ If you have any questions, need clarifications, or want to discuss ideas, feel f
 
 ## :round_pushpin: License
 
-Distributed under the [GNU General Public License](https://opensource.org/license/gpl-3-0/). See [LICENSE](https://github.com/AOSSIE-Org/Resonate/blob/master/LICENSE) for more information.
+Distributed under the [GNU General Public License](https://opensource.org/license/gpl-3-0/). See [LICENSE](LICENSE) for more information.
 
 ## 💪 Thanks To All Contributors
 
