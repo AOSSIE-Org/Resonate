@@ -440,6 +440,54 @@ void main() {
       );
     });
   });
+  group('LiveRooms account switch', () {
+    test('a different account gets its own list, not the old one', () async {
+      final authRepository = FakeAuthRepository(
+        AuthState.authenticated(fakeAuthUser(uid: 'first-user')),
+      );
+      when(tables.listRows(
+        databaseId: databaseId,
+        tableId: roomsTableId,
+        queries: anyNamed('queries'),
+      )).thenAnswer((_) async => RowList(
+            total: 1,
+            rows: [_roomRow(id: 'shared-room', adminUid: 'first-user')],
+          ));
+
+      final container = await installTestRootContainer(
+        authRepository: authRepository,
+        tables: tables,
+        realtime: realtime,
+        functions: functions,
+      );
+
+      final firstRooms = await container.read(liveRoomsProvider.future);
+      expect(firstRooms.single.isUserAdmin, isTrue);
+
+      await authRepository.logout();
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+      expect(await container.read(liveRoomsProvider.future), isEmpty);
+
+      authRepository.state = AuthState.authenticated(
+        fakeAuthUser(uid: 'second-user'),
+      );
+      await authRepository.loginWithEmail(
+        email: 'second@example.com',
+        password: 'pw',
+      );
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+
+      final secondRooms = await container.read(liveRoomsProvider.future);
+      expect(secondRooms.single.isUserAdmin, isFalse);
+      verify(tables.listRows(
+        databaseId: databaseId,
+        tableId: roomsTableId,
+        queries: anyNamed('queries'),
+      )).called(2);
+    });
+  });
 }
 
 MockExecution _execution(Map<String, dynamic> body) {
