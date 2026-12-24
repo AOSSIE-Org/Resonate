@@ -543,8 +543,19 @@ class RoomsRepository {
   Future<void> reportParticipant({
     required String roomId,
     required String participantUid,
-    required List<String> currentReported,
   }) async {
+    final row = await _tables.getRow(
+      databaseId: databaseId,
+      tableId: roomsTableId,
+      rowId: roomId,
+      queries: [
+        Query.select(['reportedUsers']),
+      ],
+    );
+    final currentReported = List<String>.from(
+      row.data['reportedUsers'] as List? ?? const [],
+    );
+    if (currentReported.contains(participantUid)) return;
     await _tables.updateRow(
       databaseId: databaseId,
       tableId: roomsTableId,

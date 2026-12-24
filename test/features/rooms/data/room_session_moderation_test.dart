@@ -70,6 +70,21 @@ void main() {
           RowList(total: participantRows.length, rows: participantRows),
     );
     when(
+      tables.getRow(
+        databaseId: databaseId,
+        tableId: roomsTableId,
+        rowId: anyNamed('rowId'),
+        queries: anyNamed('queries'),
+      ),
+    ).thenAnswer(
+      (_) async => buildRow(
+        id: _roomId,
+        tableId: roomsTableId,
+        databaseId: databaseId,
+        data: const {'reportedUsers': <String>[]},
+      ),
+    );
+    when(
       tables.updateRow(
         databaseId: anyNamed('databaseId'),
         tableId: anyNamed('tableId'),
@@ -334,7 +349,6 @@ void main() {
       ).called(1);
     });
 
-
     test('a participant who already left is a no-op', () async {
       participantRows = [];
       final container = await open();
@@ -415,58 +429,72 @@ void main() {
 
     // What an ordinary participant can do: say something happened, without
     // the moderation they have no permission for.
-    test('reportParticipantOnly files without kicking or marking the room',
-        () async {
-      final container = await open();
+    test(
+      'reportParticipantOnly files without kicking or marking the room',
+      () async {
+        final container = await open();
 
-      final ok = await container
-          .read(roomSessionProvider(room).notifier)
-          .reportParticipantOnly(guest, report: draft);
+        final ok = await container
+            .read(roomSessionProvider(room).notifier)
+            .reportParticipantOnly(guest, report: draft);
 
-      expect(ok, isTrue);
+        expect(ok, isTrue);
 
-      final report =
-          verify(
-                tables.createRow(
-                  databaseId: databaseId,
-                  tableId: userReportsTableID,
-                  rowId: anyNamed('rowId'),
-                  data: captureAnyNamed('data'),
-                ),
-              ).captured.single
-              as Map<String, dynamic>;
-      expect(report['reporterUid'], 'me');
-      expect(report['reportedUid'], 'guest');
+        final report =
+            verify(
+                  tables.createRow(
+                    databaseId: databaseId,
+                    tableId: userReportsTableID,
+                    rowId: anyNamed('rowId'),
+                    data: captureAnyNamed('data'),
+                  ),
+                ).captured.single
+                as Map<String, dynamic>;
+        expect(report['reporterUid'], 'me');
+        expect(report['reportedUid'], 'guest');
 
-      // No room update, and the participant stays in the room.
-      verifyNever(
-        tables.updateRow(
+        // No room update, and the participant stays in the room.
+        verifyNever(
+          tables.updateRow(
+            databaseId: databaseId,
+            tableId: roomsTableId,
+            rowId: _roomId,
+            data: anyNamed('data'),
+          ),
+        );
+        verifyNever(
+          tables.deleteRow(
+            databaseId: databaseId,
+            tableId: participantsTableId,
+            rowId: anyNamed('rowId'),
+          ),
+        );
+      },
+    );
+
+    test('keeps the users already on the reported list', () async {
+      when(
+        tables.getRow(
           databaseId: databaseId,
           tableId: roomsTableId,
           rowId: _roomId,
-          data: anyNamed('data'),
+          queries: anyNamed('queries'),
         ),
-      );
-      verifyNever(
-        tables.deleteRow(
+      ).thenAnswer(
+        (_) async => buildRow(
+          id: _roomId,
+          tableId: roomsTableId,
           databaseId: databaseId,
-          tableId: participantsTableId,
-          rowId: anyNamed('rowId'),
+          data: const {
+            'reportedUsers': ['earlier'],
+          },
         ),
       );
-    });
-
-    test('keeps the users already on the reported list', () async {
-      final reportedRoom = fakeAppwriteRoom(
-        id: _roomId,
-        myDocId: _myDocId,
-        reportedUsers: const ['earlier'],
-      );
-      final container = await open(withRoom: reportedRoom);
+      final container = await open();
 
       await container
-          .read(roomSessionProvider(reportedRoom).notifier)
-          .reportAndKick(reportedRoom, guest, report: draft);
+          .read(roomSessionProvider(room).notifier)
+          .reportAndKick(room, guest, report: draft);
 
       // The SDK hands the captured map back untyped.
       final roomUpdate =
@@ -481,6 +509,173 @@ void main() {
               as Map;
       expect(roomUpdate['reportedUsers'], ['earlier', 'guest']);
     });
+
+    test('does not duplicate an already reported participant', () async {
+      when(
+        tables.getRow(
+          databaseId: databaseId,
+          tableId: roomsTableId,
+          rowId: _roomId,
+          queries: anyNamed('queries'),
+        ),
+      ).thenAnswer(
+        (_) async => buildRow(
+          id: _roomId,
+          tableId: roomsTableId,
+          databaseId: databaseId,
+          data: const {
+            'reportedUsers': ['guest'],
+          },
+        ),
+      );
+      final container = await open();
+
+      final ok = await container
+          .read(roomSessionProvider(room).notifier)
+          .reportAndKick(room, guest, report: draft);
+
+      expect(ok, isTrue);
+      verifyNever(
+        tables.updateRow(
+          databaseId: databaseId,
+          tableId: roomsTableId,
+          rowId: _roomId,
+          data: anyNamed('data'),
+        ),
+      );
+      verify(
+        tables.deleteRow(
+          databaseId: databaseId,
+          tableId: participantsTableId,
+          rowId: 'p1',
+        ),
+      ).called(1);
+    });
+
+    test(
+      'consecutive reportAndKick calls preserve previously reported users',
+      () async {
+        var storedReportedUsers = <String>[];
+        when(
+          tables.getRow(
+            databaseId: databaseId,
+            tableId: roomsTableId,
+            rowId: _roomId,
+            queries: anyNamed('queries'),
+          ),
+        ).thenAnswer(
+          (_) async => buildRow(
+            id: _roomId,
+            tableId: roomsTableId,
+            databaseId: databaseId,
+            data: {'reportedUsers': List<String>.from(storedReportedUsers)},
+          ),
+        );
+        when(
+          tables.updateRow(
+            databaseId: databaseId,
+            tableId: roomsTableId,
+            rowId: _roomId,
+            data: anyNamed('data'),
+          ),
+        ).thenAnswer((invocation) async {
+          final data = invocation.namedArguments[#data] as Map;
+          storedReportedUsers = List<String>.from(
+            data['reportedUsers'] as List? ?? const [],
+          );
+          return buildRow(
+            id: _roomId,
+            tableId: roomsTableId,
+            databaseId: databaseId,
+            data: {'reportedUsers': storedReportedUsers},
+          );
+        });
+
+        final userA = Participant(
+          uid: 'A',
+          email: 'a@test.com',
+          name: 'User A',
+          dpUrl: '',
+          isAdmin: false,
+          isMicOn: false,
+          isModerator: false,
+          isSpeaker: false,
+          hasRequestedToBeSpeaker: false,
+        );
+        final userB = Participant(
+          uid: 'B',
+          email: 'b@test.com',
+          name: 'User B',
+          dpUrl: '',
+          isAdmin: false,
+          isMicOn: false,
+          isModerator: false,
+          isSpeaker: false,
+          hasRequestedToBeSpeaker: false,
+        );
+        participantRows = [
+          participantRow(id: 'pA', uid: 'A'),
+          participantRow(id: 'pB', uid: 'B'),
+        ];
+        when(
+          tables.listRows(
+            databaseId: databaseId,
+            tableId: participantsTableId,
+            queries: anyNamed('queries'),
+          ),
+        ).thenAnswer((invocation) async {
+          final queries =
+              invocation.namedArguments[#queries] as List<String>? ?? const [];
+          if (queries.any((q) => q.contains('"uid"') && q.contains('"A"'))) {
+            return RowList(total: 1, rows: [participantRows[0]]);
+          }
+          if (queries.any((q) => q.contains('"uid"') && q.contains('"B"'))) {
+            return RowList(total: 1, rows: [participantRows[1]]);
+          }
+          return RowList(total: participantRows.length, rows: participantRows);
+        });
+
+        final initialRoom = fakeAppwriteRoom(
+          id: _roomId,
+          myDocId: _myDocId,
+          reportedUsers: const [],
+        );
+        final container = await open(withRoom: initialRoom);
+        final notifier = container.read(
+          roomSessionProvider(initialRoom).notifier,
+        );
+
+        final okA = await notifier.reportAndKick(
+          initialRoom,
+          userA,
+          report: draft,
+        );
+        expect(okA, isTrue);
+        expect(storedReportedUsers, ['A']);
+
+        final okB = await notifier.reportAndKick(
+          initialRoom,
+          userB,
+          report: draft,
+        );
+        expect(okB, isTrue);
+        expect(storedReportedUsers, ['A', 'B']);
+        verify(
+          tables.deleteRow(
+            databaseId: databaseId,
+            tableId: participantsTableId,
+            rowId: 'pA',
+          ),
+        ).called(1);
+        verify(
+          tables.deleteRow(
+            databaseId: databaseId,
+            tableId: participantsTableId,
+            rowId: 'pB',
+          ),
+        ).called(1);
+      },
+    );
 
     // Kicking without a filed report would lose the moderation trail, so a
     // failed report has to abort the whole action.

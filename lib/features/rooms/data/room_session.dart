@@ -388,7 +388,9 @@ class RoomSession extends _$RoomSession {
     required ReportDraft report,
   }) async {
     try {
-      await ref.read(roomsRepositoryProvider).submitUserReport(
+      await ref
+          .read(roomsRepositoryProvider)
+          .submitUserReport(
             UserReportModel(
               reporterUid: ref.read(requireUserProvider).uid,
               reportedUid: participant.uid,
@@ -427,7 +429,6 @@ class RoomSession extends _$RoomSession {
     await repo.reportParticipant(
       roomId: appwriteRoom.id,
       participantUid: participant.uid,
-      currentReported: appwriteRoom.reportedUsers,
     );
     await kickOutParticipant(appwriteRoom, participant);
     return true;
