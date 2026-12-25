@@ -25,6 +25,7 @@ void main() {
   late MockRealtimeSubscription subscription;
   late StreamController<RealtimeMessage> participantEvents;
   late List<Row> participantRows;
+  late List<String> reportedUsers;
 
   Row participantRow({
     required String id,
@@ -54,6 +55,20 @@ void main() {
     subscription = MockRealtimeSubscription();
     participantEvents = StreamController<RealtimeMessage>.broadcast();
     participantRows = [participantRow(id: 'p1', uid: 'guest')];
+    reportedUsers = [];
+
+    when(
+      tables.getRow(
+        databaseId: databaseId,
+        tableId: roomsTableId,
+        rowId: _roomId,
+      ),
+    ).thenAnswer(
+      (_) async => buildRow(
+        id: _roomId,
+        data: {'reportedUsers': List<String>.of(reportedUsers)},
+      ),
+    );
 
     when(subscription.stream).thenAnswer((_) => participantEvents.stream);
     when(subscription.close).thenReturn(() async {});
@@ -457,6 +472,7 @@ void main() {
     });
 
     test('keeps the users already on the reported list', () async {
+      reportedUsers = ['earlier'];
       final reportedRoom = fakeAppwriteRoom(
         id: _roomId,
         myDocId: _myDocId,
@@ -480,6 +496,99 @@ void main() {
               ).captured.single
               as Map;
       expect(roomUpdate['reportedUsers'], ['earlier', 'guest']);
+    });
+
+    test('keeps both users banned when using the same room object', () async {
+      when(
+        tables.updateRow(
+          databaseId: databaseId,
+          tableId: roomsTableId,
+          rowId: _roomId,
+          data: anyNamed('data'),
+        ),
+      ).thenAnswer((invocation) async {
+        final data = Map<String, dynamic>.from(
+          invocation.namedArguments[#data] as Map,
+        );
+        reportedUsers = List<String>.from(data['reportedUsers'] as List);
+        return buildRow(id: _roomId, data: data);
+      });
+      final container = await open();
+      final notifier = container.read(roomSessionProvider(room).notifier);
+
+      expect(await notifier.reportAndKick(room, guest, report: draft), isTrue);
+      expect(reportedUsers, ['guest']);
+
+      final secondGuest = guest.copyWith(uid: 'second-guest');
+      participantRows = [participantRow(id: 'p2', uid: secondGuest.uid)];
+      expect(
+        await notifier.reportAndKick(room, secondGuest, report: draft),
+        isTrue,
+      );
+
+      expect(room.reportedUsers, isEmpty);
+      expect(reportedUsers, ['guest', 'second-guest']);
+      for (final docId in ['p1', 'p2']) {
+        verify(
+          tables.deleteRow(
+            databaseId: databaseId,
+            tableId: participantsTableId,
+            rowId: docId,
+          ),
+        ).called(1);
+      }
+    });
+
+    test('does not add a user who is already banned twice', () async {
+      reportedUsers = ['earlier', guest.uid];
+      final container = await open();
+
+      await container
+          .read(roomSessionProvider(room).notifier)
+          .reportAndKick(room, guest, report: draft);
+
+      final updates = verify(
+        tables.updateRow(
+          databaseId: databaseId,
+          tableId: roomsTableId,
+          rowId: _roomId,
+          data: captureAnyNamed('data'),
+        ),
+      ).captured;
+      expect((updates.single as Map)['reportedUsers'], ['earlier', guest.uid]);
+    });
+
+    test('a failed ban list read aborts the update and kick', () async {
+      when(
+        tables.getRow(
+          databaseId: databaseId,
+          tableId: roomsTableId,
+          rowId: _roomId,
+        ),
+      ).thenThrow(AppwriteException('offline'));
+      final container = await open();
+
+      await expectLater(
+        container
+            .read(roomSessionProvider(room).notifier)
+            .reportAndKick(room, guest, report: draft),
+        throwsA(isA<AppwriteException>()),
+      );
+      verifyNever(
+        tables.updateRow(
+          databaseId: databaseId,
+          tableId: roomsTableId,
+          rowId: _roomId,
+          data: anyNamed('data'),
+        ),
+      );
+      verifyNever(
+        tables.deleteRow(
+          databaseId: databaseId,
+          tableId: participantsTableId,
+          rowId: anyNamed('rowId'),
+        ),
+      );
     });
 
     // Kicking without a filed report would lose the moderation trail, so a

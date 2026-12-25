@@ -427,7 +427,6 @@ class RoomSession extends _$RoomSession {
     await repo.reportParticipant(
       roomId: appwriteRoom.id,
       participantUid: participant.uid,
-      currentReported: appwriteRoom.reportedUsers,
     );
     await kickOutParticipant(appwriteRoom, participant);
     return true;
