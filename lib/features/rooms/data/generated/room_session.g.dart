@@ -50,7 +50,7 @@ final class RoomSessionProvider
   }
 }
 
-String _$roomSessionHash() => r'dd70132c48185440fecdfa43dabb2910b51e4d74';
+String _$roomSessionHash() => r'7f3e7619f7f15d7347e9e5cc8a1162cc6bd7c47b';
 
 final class RoomSessionFamily extends $Family
     with

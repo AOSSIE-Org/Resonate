@@ -390,7 +390,7 @@ void main() {
           .read(roomSessionProvider(room).notifier)
           .reportAndKick(room, guest, report: draft);
 
-      expect(ok, isTrue);
+      expect(ok, ReportAndKickResult.success);
 
       final report =
           verify(
@@ -516,14 +516,17 @@ void main() {
       final container = await open();
       final notifier = container.read(roomSessionProvider(room).notifier);
 
-      expect(await notifier.reportAndKick(room, guest, report: draft), isTrue);
+      expect(
+        await notifier.reportAndKick(room, guest, report: draft),
+        ReportAndKickResult.success,
+      );
       expect(reportedUsers, ['guest']);
 
       final secondGuest = guest.copyWith(uid: 'second-guest');
       participantRows = [participantRow(id: 'p2', uid: secondGuest.uid)];
       expect(
         await notifier.reportAndKick(room, secondGuest, report: draft),
-        isTrue,
+        ReportAndKickResult.success,
       );
 
       expect(room.reportedUsers, isEmpty);
@@ -558,38 +561,46 @@ void main() {
       expect((updates.single as Map)['reportedUsers'], ['earlier', guest.uid]);
     });
 
-    test('a failed ban list read aborts the update and kick', () async {
-      when(
-        tables.getRow(
-          databaseId: databaseId,
-          tableId: roomsTableId,
-          rowId: _roomId,
-        ),
-      ).thenThrow(AppwriteException('offline'));
-      final container = await open();
+    for (final failRead in [true, false]) {
+      final operation = failRead ? 'read' : 'write';
+      test(
+        'a failed ban list $operation still kicks the participant',
+        () async {
+          if (failRead) {
+            when(
+              tables.getRow(
+                databaseId: databaseId,
+                tableId: roomsTableId,
+                rowId: _roomId,
+              ),
+            ).thenThrow(AppwriteException('offline'));
+          } else {
+            when(
+              tables.updateRow(
+                databaseId: databaseId,
+                tableId: roomsTableId,
+                rowId: _roomId,
+                data: anyNamed('data'),
+              ),
+            ).thenThrow(AppwriteException('offline'));
+          }
+          final container = await open();
 
-      await expectLater(
-        container
-            .read(roomSessionProvider(room).notifier)
-            .reportAndKick(room, guest, report: draft),
-        throwsA(isA<AppwriteException>()),
+          final result = await container
+              .read(roomSessionProvider(room).notifier)
+              .reportAndKick(room, guest, report: draft);
+
+          expect(result, ReportAndKickResult.banFailed);
+          verify(
+            tables.deleteRow(
+              databaseId: databaseId,
+              tableId: participantsTableId,
+              rowId: 'p1',
+            ),
+          ).called(1);
+        },
       );
-      verifyNever(
-        tables.updateRow(
-          databaseId: databaseId,
-          tableId: roomsTableId,
-          rowId: _roomId,
-          data: anyNamed('data'),
-        ),
-      );
-      verifyNever(
-        tables.deleteRow(
-          databaseId: databaseId,
-          tableId: participantsTableId,
-          rowId: anyNamed('rowId'),
-        ),
-      );
-    });
+    }
 
     // Kicking without a filed report would lose the moderation trail, so a
     // failed report has to abort the whole action.
@@ -608,7 +619,7 @@ void main() {
           .read(roomSessionProvider(room).notifier)
           .reportAndKick(room, guest, report: draft);
 
-      expect(ok, isFalse);
+      expect(ok, ReportAndKickResult.reportFailed);
       verifyNever(
         tables.deleteRow(
           databaseId: anyNamed('databaseId'),

@@ -1364,6 +1364,10 @@ class AppLocalizationsKn extends AppLocalizations {
   String get reportFailed => 'ವರದಿ ಸಲ್ಲಿಕೆ ವಿಫಲವಾಗಿದೆ';
 
   @override
+  String get participantBanFailed =>
+      'Participant removed, but the ban could not be saved.';
+
+  @override
   String get additionalDetailsOptional => 'ಹೆಚ್ಚುವರಿ ವಿವರಗಳು (ಐಚ್ಛಿಕ)';
 
   @override

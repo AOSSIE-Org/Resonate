@@ -1357,6 +1357,10 @@ class AppLocalizationsGu extends AppLocalizations {
   String get reportFailed => 'રિપોર્ટ સબમિટ કરવામાં નિષ્ફળ ગયું';
 
   @override
+  String get participantBanFailed =>
+      'Participant removed, but the ban could not be saved.';
+
+  @override
   String get additionalDetailsOptional => 'વધારાની વિગતો (વૈકલ્પિક)';
 
   @override

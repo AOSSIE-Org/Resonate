@@ -71,10 +71,12 @@ class FakeRoomSession extends RoomSession {
     this._state, {
     this.throwOnError = false,
     this.reportFails = false,
+    this.banFails = false,
   });
   final SingleRoomState? _state;
   final bool throwOnError;
   final bool reportFails;
+  final bool banFails;
   ReportDraft? lastReportDraft;
 
   int turnOnMicCount = 0;
@@ -126,7 +128,7 @@ class FakeRoomSession extends RoomSession {
   }
 
   @override
-  Future<bool> reportAndKick(
+  Future<ReportAndKickResult> reportAndKick(
     AppwriteRoom room,
     Participant participant, {
     required ReportDraft report,
@@ -134,7 +136,9 @@ class FakeRoomSession extends RoomSession {
     reportAndKickCount++;
     lastReported = participant;
     lastReportDraft = report;
-    return !reportFails;
+    if (reportFails) return ReportAndKickResult.reportFailed;
+    if (banFails) return ReportAndKickResult.banFailed;
+    return ReportAndKickResult.success;
   }
 
   @override

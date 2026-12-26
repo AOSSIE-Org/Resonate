@@ -37,10 +37,12 @@ void main() {
     required Participant me,
     required Participant participant,
     bool reportFails = false,
+    bool banFails = false,
   }) async {
     session = FakeRoomSession(
       SingleRoomState(me: me, participants: [participant]),
       reportFails: reportFails,
+      banFails: banFails,
     );
     await pumpTestApp(
       tester,
@@ -291,7 +293,10 @@ void main() {
   });
 
   group('reporting', () {
-    Future<void> fileReport(WidgetTester tester) async {
+    Future<void> fileReport(
+      WidgetTester tester, {
+      String? expectedMessage,
+    }) async {
       await choose(tester, 'Report Participant');
       expect(find.byType(ReportWidget), findsOneWidget);
 
@@ -304,6 +309,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(ElevatedButton, 'Submit Report'));
       await tester.pumpAndSettle();
+      if (expectedMessage != null) {
+        expect(find.text(expectedMessage), findsOneWidget);
+        expect(find.text('Report Submitted Successfully'), findsNothing);
+      }
       // The result toast sets a 2s dismiss timer that must not outlive the test.
       await tester.pump(const Duration(seconds: 3));
       await tester.pumpAndSettle();
@@ -350,6 +359,22 @@ void main() {
 
       expect(session.reportAndKickCount, 1);
       expect(tester.takeException(), isNull);
+    });
+
+    testAppWidget('shows when the participant was removed without a ban', (
+      tester,
+    ) async {
+      await pumpBlock(
+        tester,
+        me: admin,
+        participant: fakeParticipant(uid: 'guest'),
+        banFails: true,
+      );
+
+      await fileReport(
+        tester,
+        expectedMessage: 'Participant removed, but the ban could not be saved.',
+      );
     });
   });
 }

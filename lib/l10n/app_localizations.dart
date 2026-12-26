@@ -2495,6 +2495,12 @@ abstract class AppLocalizations {
   /// **'Report Submission Failed'**
   String get reportFailed;
 
+  /// Message shown when a participant is kicked but their room ban could not be saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Participant removed, but the ban could not be saved.'**
+  String get participantBanFailed;
+
   /// Label for an optional input field for additional details in a report.
   ///
   /// In en, this message translates to:

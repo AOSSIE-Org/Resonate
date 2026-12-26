@@ -1361,6 +1361,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get reportFailed => 'रिपोर्ट सबमिशन फेल';
 
   @override
+  String get participantBanFailed =>
+      'Participant removed, but the ban could not be saved.';
+
+  @override
   String get additionalDetailsOptional => 'अतिरिक्त विवरण (वैकल्पिक)';
 
   @override
