@@ -2631,5 +2631,15 @@
     "seekBackward15Seconds": "Seek backward 15 seconds",
     "@seekBackward15Seconds": {
         "description": "Accessibility label for the 15-second backward seek button."
+    },
+    "ratingValue": "Rating: {rating}/5.0",
+    "@ratingValue": {
+        "description": "Displays the selected pair chat rating out of 5.0.",
+        "placeholders": {
+            "rating": {
+                "type": "String",
+                "example": "2.5"
+            }
+        }
     }
 }

@@ -3562,6 +3562,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Seek backward 15 seconds'**
   String get seekBackward15Seconds;
+
+  /// Displays the selected pair chat rating out of 5.0.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating: {rating}/5.0'**
+  String ratingValue(String rating);
 }
 
 class _AppLocalizationsDelegate

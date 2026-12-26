@@ -179,7 +179,8 @@
     "sleepTimerCancelTimer",
     "sleepTimerCancelNote",
     "seekForward15Seconds",
-    "seekBackward15Seconds"
+    "seekBackward15Seconds",
+    "ratingValue"
   ],
 
   "gu": [
@@ -391,7 +392,8 @@
     "sleepTimerCancelTimer",
     "sleepTimerCancelNote",
     "seekForward15Seconds",
-    "seekBackward15Seconds"
+    "seekBackward15Seconds",
+    "ratingValue"
   ],
 
   "hi": [
@@ -425,7 +427,8 @@
     "sleepTimerCancelTimer",
     "sleepTimerCancelNote",
     "seekForward15Seconds",
-    "seekBackward15Seconds"
+    "seekBackward15Seconds",
+    "ratingValue"
   ],
 
   "kn": [
@@ -627,7 +630,8 @@
     "sleepTimerCancelTimer",
     "sleepTimerCancelNote",
     "seekForward15Seconds",
-    "seekBackward15Seconds"
+    "seekBackward15Seconds",
+    "ratingValue"
   ],
 
   "ml": [
@@ -798,7 +802,8 @@
     "sleepTimerCancelTimer",
     "sleepTimerCancelNote",
     "seekForward15Seconds",
-    "seekBackward15Seconds"
+    "seekBackward15Seconds",
+    "ratingValue"
   ],
 
   "mr": [
@@ -969,7 +974,8 @@
     "sleepTimerCancelTimer",
     "sleepTimerCancelNote",
     "seekForward15Seconds",
-    "seekBackward15Seconds"
+    "seekBackward15Seconds",
+    "ratingValue"
   ],
 
   "pa": [
@@ -1003,7 +1009,8 @@
     "sleepTimerCancelTimer",
     "sleepTimerCancelNote",
     "seekForward15Seconds",
-    "seekBackward15Seconds"
+    "seekBackward15Seconds",
+    "ratingValue"
   ],
 
   "raj": [
@@ -1190,7 +1197,8 @@
     "sleepTimerCancelTimer",
     "sleepTimerCancelNote",
     "seekForward15Seconds",
-    "seekBackward15Seconds"
+    "seekBackward15Seconds",
+    "ratingValue"
   ],
 
   "ta": [
@@ -1368,6 +1376,7 @@
     "sleepTimerCancelTimer",
     "sleepTimerCancelNote",
     "seekForward15Seconds",
-    "seekBackward15Seconds"
+    "seekBackward15Seconds",
+    "ratingValue"
   ]
 }

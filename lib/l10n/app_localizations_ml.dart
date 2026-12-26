@@ -2003,4 +2003,9 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get seekBackward15Seconds => 'Seek backward 15 seconds';
+
+  @override
+  String ratingValue(String rating) {
+    return 'Rating: $rating/5.0';
+  }
 }
