@@ -602,6 +602,60 @@ void main() {
       );
     }
 
+    test('a failed participant lookup returns a kick failure', () async {
+      final container = await open();
+      when(
+        tables.listRows(
+          databaseId: databaseId,
+          tableId: participantsTableId,
+          queries: anyNamed('queries'),
+        ),
+      ).thenThrow(AppwriteException('lookup failed'));
+
+      final result = await container
+          .read(roomSessionProvider(room).notifier)
+          .reportAndKick(room, guest, report: draft);
+
+      expect(result, ReportAndKickResult.kickFailed);
+    });
+
+    for (final banFails in [false, true]) {
+      final description = banFails
+          ? 'reports both failures when the ban and kick fail'
+          : 'reports a kick failure when the participant cannot be deleted';
+      test(description, () async {
+        if (banFails) {
+          when(
+            tables.updateRow(
+              databaseId: databaseId,
+              tableId: roomsTableId,
+              rowId: _roomId,
+              data: anyNamed('data'),
+            ),
+          ).thenThrow(AppwriteException('ban failed'));
+        }
+        when(
+          tables.deleteRow(
+            databaseId: databaseId,
+            tableId: participantsTableId,
+            rowId: 'p1',
+          ),
+        ).thenThrow(AppwriteException('delete failed'));
+        final container = await open();
+
+        final result = await container
+            .read(roomSessionProvider(room).notifier)
+            .reportAndKick(room, guest, report: draft);
+
+        expect(
+          result,
+          banFails
+              ? ReportAndKickResult.banAndKickFailed
+              : ReportAndKickResult.kickFailed,
+        );
+      });
+    }
+
     // Kicking without a filed report would lose the moderation trail, so a
     // failed report has to abort the whole action.
     test('a failed report aborts the kick and reports failure', () async {

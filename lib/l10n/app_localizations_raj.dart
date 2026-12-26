@@ -1352,6 +1352,14 @@ class AppLocalizationsRaj extends AppLocalizations {
       'Participant removed, but the ban could not be saved.';
 
   @override
+  String get reportKickFailed =>
+      'Report submitted, but the participant could not be removed.';
+
+  @override
+  String get reportBanAndKickFailed =>
+      'Report submitted, but the participant could not be removed and the ban could not be saved.';
+
+  @override
   String get additionalDetailsOptional => 'वधू विवरण (वैकल्पिक)';
 
   @override

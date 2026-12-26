@@ -19,7 +19,13 @@ part 'generated/room_session.g.dart';
 
 enum ParticipantRole { moderator, speaker, listener }
 
-enum ReportAndKickResult { success, reportFailed, banFailed }
+enum ReportAndKickResult {
+  success,
+  reportFailed,
+  banFailed,
+  kickFailed,
+  banAndKickFailed,
+}
 
 @riverpod
 class RoomSession extends _$RoomSession {
@@ -437,7 +443,14 @@ class RoomSession extends _$RoomSession {
       log('reportAndKick: saving the ban failed: $e');
       result = ReportAndKickResult.banFailed;
     }
-    await kickOutParticipant(appwriteRoom, participant);
+    try {
+      await kickOutParticipant(appwriteRoom, participant);
+    } catch (e) {
+      log('reportAndKick: removing the participant failed: $e');
+      return result == ReportAndKickResult.banFailed
+          ? ReportAndKickResult.banAndKickFailed
+          : ReportAndKickResult.kickFailed;
+    }
     return result;
   }
 }

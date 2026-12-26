@@ -100,6 +100,8 @@ class ParticipantBlock extends ConsumerWidget {
       ReportAndKickResult.success => l10n.reportSubmitted,
       ReportAndKickResult.reportFailed => l10n.reportFailed,
       ReportAndKickResult.banFailed => l10n.participantBanFailed,
+      ReportAndKickResult.kickFailed => l10n.reportKickFailed,
+      ReportAndKickResult.banAndKickFailed => l10n.reportBanAndKickFailed,
     };
     final success = result == ReportAndKickResult.success;
     customSnackbar(

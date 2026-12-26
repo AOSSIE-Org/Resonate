@@ -37,12 +37,12 @@ void main() {
     required Participant me,
     required Participant participant,
     bool reportFails = false,
-    bool banFails = false,
+    ReportAndKickResult reportAndKickResult = ReportAndKickResult.success,
   }) async {
     session = FakeRoomSession(
       SingleRoomState(me: me, participants: [participant]),
       reportFails: reportFails,
-      banFails: banFails,
+      reportAndKickResult: reportAndKickResult,
     );
     await pumpTestApp(
       tester,
@@ -368,12 +368,29 @@ void main() {
         tester,
         me: admin,
         participant: fakeParticipant(uid: 'guest'),
-        banFails: true,
+        reportAndKickResult: ReportAndKickResult.banFailed,
       );
 
       await fileReport(
         tester,
         expectedMessage: 'Participant removed, but the ban could not be saved.',
+      );
+    });
+
+    testAppWidget('shows when the report succeeds but the kick fails', (
+      tester,
+    ) async {
+      await pumpBlock(
+        tester,
+        me: admin,
+        participant: fakeParticipant(uid: 'guest'),
+        reportAndKickResult: ReportAndKickResult.kickFailed,
+      );
+
+      await fileReport(
+        tester,
+        expectedMessage:
+            'Report submitted, but the participant could not be removed.',
       );
     });
   });
