@@ -29,7 +29,6 @@ MockExecution _execution(String body) {
   return exec;
 }
 
-
 GoRouter _testRouter() => GoRouter(
   initialLocation: RoutePaths.splash,
   routes: [

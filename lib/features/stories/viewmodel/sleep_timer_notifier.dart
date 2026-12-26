@@ -1,13 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:resonate/features/stories/data/services/chapter_audio_access.dart';
+import 'package:resonate/features/stories/data/chapter_playback_progress.dart';
+import 'package:resonate/features/stories/data/services/chapter_audio.dart';
 import 'package:resonate/features/stories/model/sleep_timer_state.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'generated/sleep_timer_notifier.g.dart';
 
-const Duration _kFadeWindow = Duration(seconds: 30);
+const int kSleepTimerFadeSeconds = 60;
+const Duration _kFadeWindow = Duration(seconds: kSleepTimerFadeSeconds);
 const Duration _kFadeTick = Duration(milliseconds: 100);
 
 @riverpod
@@ -18,6 +20,7 @@ class SleepTimer extends _$SleepTimer {
   double _originalVolume = 1.0;
   bool _isDisposed = false;
   StreamSubscription<Duration>? _positionSubscription;
+  ChapterAudio? _audio;
   String _chapterId = '';
 
   @visibleForTesting
@@ -31,13 +34,26 @@ class SleepTimer extends _$SleepTimer {
     return const SleepTimerState();
   }
 
+  ChapterAudio? _resolveAudio() {
+    if (_audio != null) return _audio;
+    if (_isDisposed) return null;
+    try {
+      _audio = ref.read(chapterAudioForChapterProvider(_chapterId));
+    } catch (_) {
+      // Provider may not be initialized in isolated tests.
+    }
+    return _audio;
+  }
+
   void _listenToPositionChanges(String chapterId) {
-    final audio = ref.read(chapterAudioForChapterProvider(chapterId));
+    final audio = _resolveAudio();
     if (audio == null) return;
     _positionSubscription = audio.positionChanges.listen((position) {
       if (_isDisposed || !state.isActive || state.isFading) return;
       if (state.endOfChapter) {
-        final duration = ref.read(chapterDurationProvider(chapterId));
+        final duration = ref
+            .read(chapterPlaybackProgressProvider(chapterId))
+            .duration;
         final remaining = duration > position
             ? duration - position
             : Duration.zero;
@@ -61,17 +77,24 @@ class SleepTimer extends _$SleepTimer {
     _countdownTimer = null;
     _fadeTimer?.cancel();
     _fadeTimer = null;
-    unawaited(_restoreVolume());
+    final audio = _audio;
+    if (audio != null) {
+      unawaited(_restoreVolumeFor(audio));
+    }
+  }
+
+  Future<void> _restoreVolumeFor(ChapterAudio audio) async {
+    try {
+      await audio.setVolume(_originalVolume);
+    } catch (_) {
+      // Ignore errors during disposal
+    }
   }
 
   Future<void> _restoreVolume() async {
-    try {
-      final audio = ref.read(chapterAudioForChapterProvider(_chapterId));
-      if (audio != null) {
-        await audio.setVolume(_originalVolume);
-      }
-    } catch (_) {
-      // Ignore errors during disposal
+    final audio = _resolveAudio();
+    if (audio != null) {
+      await _restoreVolumeFor(audio);
     }
   }
 
@@ -89,8 +112,9 @@ class SleepTimer extends _$SleepTimer {
 
     Duration initialRemaining;
     if (mode == SleepTimerMode.endOfChapter) {
-      final position = ref.read(chapterCurrentPositionProvider(_chapterId));
-      final duration = ref.read(chapterDurationProvider(_chapterId));
+      final snapshot = ref.read(chapterPlaybackProgressProvider(_chapterId));
+      final position = snapshot.position;
+      final duration = snapshot.duration;
       initialRemaining = duration > position
           ? duration - position
           : Duration.zero;
@@ -101,7 +125,7 @@ class SleepTimer extends _$SleepTimer {
     }
 
     // Capture current volume before starting
-    final audio = ref.read(chapterAudioForChapterProvider(_chapterId));
+    final audio = _resolveAudio();
     if (audio != null) {
       _originalVolume = audio.currentVolume;
     }
@@ -199,7 +223,7 @@ class SleepTimer extends _$SleepTimer {
 
   Future<void> _pauseAndComplete() async {
     try {
-      final audio = ref.read(chapterAudioForChapterProvider(_chapterId));
+      final audio = _resolveAudio();
       if (audio != null) {
         await audio.pause();
         await audio.setVolume(_originalVolume);
@@ -215,7 +239,7 @@ class SleepTimer extends _$SleepTimer {
     state = state.copyWith(isFading: true);
 
     try {
-      final audio = ref.read(chapterAudioForChapterProvider(_chapterId));
+      final audio = _resolveAudio();
       if (audio == null) {
         _onFadeComplete();
         return;

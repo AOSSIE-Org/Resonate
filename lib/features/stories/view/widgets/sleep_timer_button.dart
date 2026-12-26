@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:resonate/features/stories/data/services/chapter_audio_access.dart';
+import 'package:resonate/features/stories/data/chapter_playback_progress.dart';
 import 'package:resonate/features/stories/model/sleep_timer_state.dart';
 import 'package:resonate/features/stories/viewmodel/sleep_timer_notifier.dart';
 import 'package:resonate/l10n/app_localizations.dart';
@@ -301,7 +301,11 @@ class _ActiveTimerContent extends StatelessWidget {
       dotColor = scheme.error;
       statusTextColor = scheme.onErrorContainer;
     } else if (state.gentleFadeOut) {
-      statusText = l10n.sleepTimerFadeStartsAt;
+      statusText = l10n.sleepTimerFadeStartsAt(
+        formatSleepTimerCountdown(
+          const Duration(seconds: kSleepTimerFadeSeconds),
+        ),
+      );
       pillColor = scheme.surfaceContainerHighest.withValues(alpha: 0.7);
       dotColor = scheme.primary;
       statusTextColor = scheme.onSurfaceVariant;
@@ -519,12 +523,11 @@ class _TimerSetupContentState extends ConsumerState<_TimerSetupContent> {
     final scheme = widget.scheme;
     final l10n = widget.l10n;
 
-    final chapterDuration = ref.watch(
-      chapterDurationProvider(widget.chapterId),
+    final snapshot = ref.watch(
+      chapterPlaybackProgressProvider(widget.chapterId),
     );
-    final chapterPosition = ref.watch(
-      chapterCurrentPositionProvider(widget.chapterId),
-    );
+    final chapterDuration = snapshot.duration;
+    final chapterPosition = snapshot.position;
     final chapterRemaining = chapterDuration > chapterPosition
         ? chapterDuration - chapterPosition
         : Duration.zero;
@@ -605,7 +608,7 @@ class _TimerSetupContentState extends ConsumerState<_TimerSetupContent> {
         ),
         SizedBox(height: UiSizes.height_20),
         Text(
-          l10n.sleepTimerCustom.toUpperCase(),
+          l10n.sleepTimerDuration.toUpperCase(),
           style: textTheme.labelSmall?.copyWith(
             color: scheme.onSurfaceVariant,
             fontWeight: FontWeight.w600,
@@ -638,9 +641,9 @@ class _TimerSetupContentState extends ConsumerState<_TimerSetupContent> {
             overlayColor: scheme.primary.withValues(alpha: 0.16),
           ),
           child: Slider(
-            value: _customMinutes.toDouble().clamp(1, 120),
+            value: _customMinutes.toDouble().clamp(1, 480),
             min: 1,
-            max: 120,
+            max: 480,
             onChanged: (value) => setState(() {
               _selectedMode = SleepTimerMode.custom;
               _customMinutes = value.round();
@@ -663,7 +666,7 @@ class _TimerSetupContentState extends ConsumerState<_TimerSetupContent> {
                   ),
                   SizedBox(height: UiSizes.height_2),
                   Text(
-                    l10n.sleepTimerGentleFadeOutDesc,
+                    l10n.sleepTimerGentleFadeOutDesc(kSleepTimerFadeSeconds),
                     style: textTheme.bodySmall?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),

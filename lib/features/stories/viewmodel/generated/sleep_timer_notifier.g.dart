@@ -58,7 +58,7 @@ final class SleepTimerProvider
   }
 }
 
-String _$sleepTimerHash() => r'5a544b19f313b1d3a71f59222d56d2cbf57a4ad9';
+String _$sleepTimerHash() => r'6a151f17712c65b293b0ae8539c1f55f2a877c43';
 
 final class SleepTimerFamily extends $Family
     with

@@ -155,17 +155,9 @@
     "eulaDecline",
     "sleepTimer",
     "sleepTimerSubtitle",
-    "sleepTimer15m",
-    "sleepTimer30m",
-    "sleepTimer45m",
-    "sleepTimer60m",
-    "sleepTimerCustom",
+    "sleepTimerDuration",
     "sleepTimerEndOfChapter",
     "sleepTimerActive",
-    "sleepTimerCancel",
-    "sleepTimerSet",
-    "sleepTimerHours",
-    "sleepTimerMinutes",
     "sleepTimerFadeOut",
     "sleepTimerFadingShort",
     "sleepTimer15mShort",
@@ -185,7 +177,9 @@
     "sleepTimerExtend5m",
     "sleepTimerExtend10m",
     "sleepTimerCancelTimer",
-    "sleepTimerCancelNote"
+    "sleepTimerCancelNote",
+    "seekForward15Seconds",
+    "seekBackward15Seconds"
   ],
 
   "gu": [
@@ -373,17 +367,9 @@
     "eulaDecline",
     "sleepTimer",
     "sleepTimerSubtitle",
-    "sleepTimer15m",
-    "sleepTimer30m",
-    "sleepTimer45m",
-    "sleepTimer60m",
-    "sleepTimerCustom",
+    "sleepTimerDuration",
     "sleepTimerEndOfChapter",
     "sleepTimerActive",
-    "sleepTimerCancel",
-    "sleepTimerSet",
-    "sleepTimerHours",
-    "sleepTimerMinutes",
     "sleepTimerFadeOut",
     "sleepTimerFadingShort",
     "sleepTimer15mShort",
@@ -403,7 +389,9 @@
     "sleepTimerExtend5m",
     "sleepTimerExtend10m",
     "sleepTimerCancelTimer",
-    "sleepTimerCancelNote"
+    "sleepTimerCancelNote",
+    "seekForward15Seconds",
+    "seekBackward15Seconds"
   ],
 
   "hi": [
@@ -413,17 +401,9 @@
     "eulaDecline",
     "sleepTimer",
     "sleepTimerSubtitle",
-    "sleepTimer15m",
-    "sleepTimer30m",
-    "sleepTimer45m",
-    "sleepTimer60m",
-    "sleepTimerCustom",
+    "sleepTimerDuration",
     "sleepTimerEndOfChapter",
     "sleepTimerActive",
-    "sleepTimerCancel",
-    "sleepTimerSet",
-    "sleepTimerHours",
-    "sleepTimerMinutes",
     "sleepTimerFadeOut",
     "sleepTimerFadingShort",
     "sleepTimer15mShort",
@@ -443,7 +423,9 @@
     "sleepTimerExtend5m",
     "sleepTimerExtend10m",
     "sleepTimerCancelTimer",
-    "sleepTimerCancelNote"
+    "sleepTimerCancelNote",
+    "seekForward15Seconds",
+    "seekBackward15Seconds"
   ],
 
   "kn": [
@@ -621,17 +603,9 @@
     "eulaDecline",
     "sleepTimer",
     "sleepTimerSubtitle",
-    "sleepTimer15m",
-    "sleepTimer30m",
-    "sleepTimer45m",
-    "sleepTimer60m",
-    "sleepTimerCustom",
+    "sleepTimerDuration",
     "sleepTimerEndOfChapter",
     "sleepTimerActive",
-    "sleepTimerCancel",
-    "sleepTimerSet",
-    "sleepTimerHours",
-    "sleepTimerMinutes",
     "sleepTimerFadeOut",
     "sleepTimerFadingShort",
     "sleepTimer15mShort",
@@ -651,7 +625,9 @@
     "sleepTimerExtend5m",
     "sleepTimerExtend10m",
     "sleepTimerCancelTimer",
-    "sleepTimerCancelNote"
+    "sleepTimerCancelNote",
+    "seekForward15Seconds",
+    "seekBackward15Seconds"
   ],
 
   "ml": [
@@ -798,17 +774,9 @@
     "eulaDecline",
     "sleepTimer",
     "sleepTimerSubtitle",
-    "sleepTimer15m",
-    "sleepTimer30m",
-    "sleepTimer45m",
-    "sleepTimer60m",
-    "sleepTimerCustom",
+    "sleepTimerDuration",
     "sleepTimerEndOfChapter",
     "sleepTimerActive",
-    "sleepTimerCancel",
-    "sleepTimerSet",
-    "sleepTimerHours",
-    "sleepTimerMinutes",
     "sleepTimerFadeOut",
     "sleepTimerFadingShort",
     "sleepTimer15mShort",
@@ -828,7 +796,9 @@
     "sleepTimerExtend5m",
     "sleepTimerExtend10m",
     "sleepTimerCancelTimer",
-    "sleepTimerCancelNote"
+    "sleepTimerCancelNote",
+    "seekForward15Seconds",
+    "seekBackward15Seconds"
   ],
 
   "mr": [
@@ -975,17 +945,9 @@
     "eulaDecline",
     "sleepTimer",
     "sleepTimerSubtitle",
-    "sleepTimer15m",
-    "sleepTimer30m",
-    "sleepTimer45m",
-    "sleepTimer60m",
-    "sleepTimerCustom",
+    "sleepTimerDuration",
     "sleepTimerEndOfChapter",
     "sleepTimerActive",
-    "sleepTimerCancel",
-    "sleepTimerSet",
-    "sleepTimerHours",
-    "sleepTimerMinutes",
     "sleepTimerFadeOut",
     "sleepTimerFadingShort",
     "sleepTimer15mShort",
@@ -1005,7 +967,9 @@
     "sleepTimerExtend5m",
     "sleepTimerExtend10m",
     "sleepTimerCancelTimer",
-    "sleepTimerCancelNote"
+    "sleepTimerCancelNote",
+    "seekForward15Seconds",
+    "seekBackward15Seconds"
   ],
 
   "pa": [
@@ -1015,17 +979,9 @@
     "eulaDecline",
     "sleepTimer",
     "sleepTimerSubtitle",
-    "sleepTimer15m",
-    "sleepTimer30m",
-    "sleepTimer45m",
-    "sleepTimer60m",
-    "sleepTimerCustom",
+    "sleepTimerDuration",
     "sleepTimerEndOfChapter",
     "sleepTimerActive",
-    "sleepTimerCancel",
-    "sleepTimerSet",
-    "sleepTimerHours",
-    "sleepTimerMinutes",
     "sleepTimerFadeOut",
     "sleepTimerFadingShort",
     "sleepTimer15mShort",
@@ -1045,7 +1001,9 @@
     "sleepTimerExtend5m",
     "sleepTimerExtend10m",
     "sleepTimerCancelTimer",
-    "sleepTimerCancelNote"
+    "sleepTimerCancelNote",
+    "seekForward15Seconds",
+    "seekBackward15Seconds"
   ],
 
   "raj": [
@@ -1208,17 +1166,9 @@
     "eulaDecline",
     "sleepTimer",
     "sleepTimerSubtitle",
-    "sleepTimer15m",
-    "sleepTimer30m",
-    "sleepTimer45m",
-    "sleepTimer60m",
-    "sleepTimerCustom",
+    "sleepTimerDuration",
     "sleepTimerEndOfChapter",
     "sleepTimerActive",
-    "sleepTimerCancel",
-    "sleepTimerSet",
-    "sleepTimerHours",
-    "sleepTimerMinutes",
     "sleepTimerFadeOut",
     "sleepTimerFadingShort",
     "sleepTimer15mShort",
@@ -1238,7 +1188,9 @@
     "sleepTimerExtend5m",
     "sleepTimerExtend10m",
     "sleepTimerCancelTimer",
-    "sleepTimerCancelNote"
+    "sleepTimerCancelNote",
+    "seekForward15Seconds",
+    "seekBackward15Seconds"
   ],
 
   "ta": [
@@ -1392,17 +1344,9 @@
     "eulaDecline",
     "sleepTimer",
     "sleepTimerSubtitle",
-    "sleepTimer15m",
-    "sleepTimer30m",
-    "sleepTimer45m",
-    "sleepTimer60m",
-    "sleepTimerCustom",
+    "sleepTimerDuration",
     "sleepTimerEndOfChapter",
     "sleepTimerActive",
-    "sleepTimerCancel",
-    "sleepTimerSet",
-    "sleepTimerHours",
-    "sleepTimerMinutes",
     "sleepTimerFadeOut",
     "sleepTimerFadingShort",
     "sleepTimer15mShort",
@@ -1422,6 +1366,8 @@
     "sleepTimerExtend5m",
     "sleepTimerExtend10m",
     "sleepTimerCancelTimer",
-    "sleepTimerCancelNote"
+    "sleepTimerCancelNote",
+    "seekForward15Seconds",
+    "seekBackward15Seconds"
   ]
 }

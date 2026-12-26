@@ -100,11 +100,7 @@ class _CreateStoryPageState extends ConsumerState<CreateStoryPage> {
     } catch (e) {
       log('Story creation failed: $e');
       if (mounted) setState(() => _isCreating = false);
-      customSnackbar(
-        l10n.error,
-        storiesFailureMessage(e, l10n),
-        LogType.error,
-      );
+      customSnackbar(l10n.error, storiesFailureMessage(e, l10n), LogType.error);
       return;
     }
     router.go(RoutePaths.tabview);

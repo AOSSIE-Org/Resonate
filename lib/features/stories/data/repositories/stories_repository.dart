@@ -222,7 +222,6 @@ class StoriesRepository {
       final tintColor = Color(int.parse("0xff${value.data['tintColor']}"));
       return Chapter(
         chapterId: value.$id,
-        storyId: storyId,
         title: value.data['title'],
         coverImageUrl: value.data['coverImgUrl'],
         description: value.data['description'],
@@ -490,7 +489,6 @@ class StoriesRepository {
 
   // Builds a chapter from the picked files
   Future<Chapter> buildChapterFromFiles({
-    required String storyId,
     required String title,
     required String description,
     required String coverImgPath,
@@ -503,7 +501,6 @@ class StoriesRepository {
     }
     return buildRecordedChapter(
       chapterId: ID.unique(),
-      storyId: storyId,
       title: title,
       description: description,
       coverImgPath: coverImgPath,
@@ -514,7 +511,6 @@ class StoriesRepository {
 
   Future<Chapter> buildRecordedChapter({
     required String chapterId,
-    required String storyId,
     required String title,
     required String description,
     required String coverImgPath,
@@ -526,7 +522,6 @@ class StoriesRepository {
     final primaryColor = await _tintForCover(coverImgPath);
     return Chapter(
       chapterId: chapterId,
-      storyId: storyId,
       title: title,
       coverImageUrl: coverImgPath,
       description: description,
@@ -738,36 +733,6 @@ class StoriesRepository {
       );
     } on AppwriteException catch (e) {
       log("Failed to delete chapter document: ${e.message}");
-    }
-  }
-
-  /// Corrects a chapter's stored duration when the actual audio duration differs.
-  Future<void> updateChapterDuration(String chapterId, int durationMs) async {
-    try {
-      await _tables.updateRow(
-        databaseId: databaseId,
-        tableId: chapterTableId,
-        rowId: chapterId,
-        data: <String, dynamic>{'playDuration': durationMs},
-      );
-    } on AppwriteException catch (e) {
-      log("Failed to update chapter duration for $chapterId: ${e.message}");
-    }
-  }
-
-  /// Corrects a story's stored duration by summing chapter durations.
-  Future<void> updateStoryDuration(String storyId) async {
-    try {
-      final chapters = await fetchChaptersForStory(storyId);
-      final total = chapters.fold<int>(0, (sum, c) => sum + c.playDuration);
-      await _tables.updateRow(
-        databaseId: databaseId,
-        tableId: storyTableId,
-        rowId: storyId,
-        data: <String, dynamic>{'playDuration': total},
-      );
-    } on AppwriteException catch (e) {
-      log("Failed to update story duration for $storyId: ${e.message}");
     }
   }
 

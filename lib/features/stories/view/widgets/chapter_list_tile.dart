@@ -41,12 +41,15 @@ class ChapterListTile extends StatelessWidget {
           chapter.description,
           overflow: TextOverflow.ellipsis,
           maxLines: 2,
-          style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-            fontSize: UiSizes.size_12,
-          ),
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium!.copyWith(fontSize: UiSizes.size_12),
         ),
         trailing: Text(
-          formatChapterLength(chapter.playDuration, AppLocalizations.of(context)!),
+          formatChapterLength(
+            chapter.playDuration,
+            AppLocalizations.of(context)!,
+          ),
         ),
       ),
     );

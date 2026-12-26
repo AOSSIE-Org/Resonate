@@ -43,7 +43,8 @@ class LiveChapter extends _$LiveChapter {
     required String chapterDescription,
     required String storyId,
     required String storyName,
-    String? roomId, // injectable for tests, minted here so views never touch the SDK
+    String?
+    roomId, // injectable for tests, minted here so views never touch the SDK
   }) async {
     roomId ??= ID.unique();
     final user = ref.read(requireUserProvider);
@@ -176,12 +177,16 @@ class LiveChapter extends _$LiveChapter {
   }
 
   Future<void> turnOnMic() async {
-    await ref.read(liveKitControllerProvider.notifier).setMicrophoneEnabled(true);
+    await ref
+        .read(liveKitControllerProvider.notifier)
+        .setMicrophoneEnabled(true);
     state = state.copyWith(isMicOn: true);
   }
 
   Future<void> turnOffMic() async {
-    await ref.read(liveKitControllerProvider.notifier).setMicrophoneEnabled(false);
+    await ref
+        .read(liveKitControllerProvider.notifier)
+        .setMicrophoneEnabled(false);
     state = state.copyWith(isMicOn: false);
   }
 
@@ -248,7 +253,9 @@ class LiveChapter extends _$LiveChapter {
     });
     // Archived when failed, so a recording whose chapter was never published is still listed and deletable.
     try {
-      await ref.read(recordedChaptersRepositoryProvider).save(
+      await ref
+          .read(recordedChaptersRepositoryProvider)
+          .save(
             id: model.livekitRoomId,
             title: model.chapterTitle,
             description: model.chapterDescription,

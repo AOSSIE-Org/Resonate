@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_lyric/flutter_lyric.dart';
-import 'package:resonate/features/stories/data/repositories/stories_repository.dart';
+import 'package:resonate/features/stories/data/chapter_playback_progress.dart';
 import 'package:resonate/features/stories/data/services/chapter_audio.dart';
 import 'package:resonate/features/stories/model/chapter_player_state.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -31,7 +31,6 @@ class ChapterPlayer extends _$ChapterPlayer {
         unawaited(subscription.cancel());
       }
       _subscriptions.clear();
-      unawaited(_audio?.release());
       _lyricController.dispose();
     });
     return const ChapterPlayerState();
@@ -41,13 +40,14 @@ class ChapterPlayer extends _$ChapterPlayer {
     required String audioUrl,
     required String lyrics,
     required Duration duration,
-    required String chapterId,
-    required String storyId,
   }) {
     _chapterDuration = duration;
+    ref
+        .read(chapterPlaybackProgressProvider(chapterId).notifier)
+        .setDuration(duration);
     _lyricController.load(lyrics);
 
-    final audio = ref.read(chapterAudioFactoryProvider)();
+    final audio = ref.watch(chapterAudioForChapterProvider(chapterId));
     _audio = audio;
     unawaited(audio.load(audioUrl));
 
@@ -57,6 +57,9 @@ class ChapterPlayer extends _$ChapterPlayer {
         state = state.copyWith(
           sliderProgress: position.inMilliseconds.toDouble(),
         );
+        ref
+            .read(chapterPlaybackProgressProvider(chapterId).notifier)
+            .setPosition(position);
         _lyricController.setPosition(position);
       }),
       audio.playingChanges.listen((isPlaying) {
@@ -67,11 +70,10 @@ class ChapterPlayer extends _$ChapterPlayer {
         if (duration == null || !ref.mounted) return;
         if (_chapterDuration != duration) {
           _chapterDuration = duration;
+          ref
+              .read(chapterPlaybackProgressProvider(chapterId).notifier)
+              .setDuration(duration);
         }
-        // Auto-correct stored metadata when actual audio duration differs
-        final repo = ref.read(storiesRepositoryProvider);
-        repo.updateChapterDuration(chapterId, duration.inMilliseconds);
-        repo.updateStoryDuration(storyId);
       }),
     ]);
   }
@@ -105,6 +107,9 @@ class ChapterPlayer extends _$ChapterPlayer {
     final generation = ++_seekGeneration;
     _isSeeking = true;
     state = state.copyWith(sliderProgress: position.inMilliseconds.toDouble());
+    ref
+        .read(chapterPlaybackProgressProvider(chapterId).notifier)
+        .setPosition(position);
     _lyricController.setPosition(position);
     unawaited(_performSeek(position, generation));
   }

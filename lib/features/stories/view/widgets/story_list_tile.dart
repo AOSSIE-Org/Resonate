@@ -34,9 +34,9 @@ class StoryListTile extends StatelessWidget {
             story.creatorName,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-              fontSize: UiSizes.size_12,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium!.copyWith(fontSize: UiSizes.size_12),
           ),
           Container(
             margin: EdgeInsets.only(top: UiSizes.height_5),

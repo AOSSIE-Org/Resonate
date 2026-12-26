@@ -14,7 +14,14 @@ import 'package:resonate/utils/ui_sizes.dart';
 import 'package:resonate/shared/widgets/snackbar.dart';
 
 const _audioExtensions = [
-  'wav', 'aiff', 'alac', 'flac', 'mp3', 'aac', 'wma', 'ogg',
+  'wav',
+  'aiff',
+  'alac',
+  'flac',
+  'mp3',
+  'aac',
+  'wma',
+  'ogg',
 ];
 const _lyricsExtensions = ['lrc', 'txt'];
 

@@ -1916,43 +1916,19 @@ class AppLocalizationsMl extends AppLocalizations {
   String get eulaDecline => 'Decline';
 
   @override
-  String get sleepTimer => 'Sleep Timer';
+  String get sleepTimer => 'Zen-Sleep Timer';
 
   @override
   String get sleepTimerSubtitle => 'Stop playback after a set time';
 
   @override
-  String get sleepTimer15m => '15 minutes';
-
-  @override
-  String get sleepTimer30m => '30 minutes';
-
-  @override
-  String get sleepTimer45m => '45 minutes';
-
-  @override
-  String get sleepTimer60m => '60 minutes';
-
-  @override
-  String get sleepTimerCustom => 'Custom';
+  String get sleepTimerDuration => 'Duration';
 
   @override
   String get sleepTimerEndOfChapter => 'End of Chapter';
 
   @override
   String get sleepTimerActive => 'Sleep timer active';
-
-  @override
-  String get sleepTimerCancel => 'Cancel';
-
-  @override
-  String get sleepTimerSet => 'Set';
-
-  @override
-  String get sleepTimerHours => 'Hours';
-
-  @override
-  String get sleepTimerMinutes => 'Minutes';
 
   @override
   String get sleepTimerFadeOut => 'Fading out…';
@@ -1981,14 +1957,15 @@ class AppLocalizationsMl extends AppLocalizations {
   String get sleepTimerMinRange => '1 min';
 
   @override
-  String get sleepTimerMaxRange => '2 hours';
+  String get sleepTimerMaxRange => '8 hours';
 
   @override
   String get sleepTimerGentleFadeOut => 'Gentle fade-out';
 
   @override
-  String get sleepTimerGentleFadeOutDesc =>
-      'Lower volume during the last 30 seconds';
+  String sleepTimerGentleFadeOutDesc(int seconds) {
+    return 'Lower volume during the last $seconds seconds';
+  }
 
   @override
   String get sleepTimerStart => 'Start Timer';
@@ -2001,7 +1978,9 @@ class AppLocalizationsMl extends AppLocalizations {
   String get sleepTimerRemaining => 'REMAINING';
 
   @override
-  String get sleepTimerFadeStartsAt => 'Fade-out starts at 00:30';
+  String sleepTimerFadeStartsAt(String time) {
+    return 'Fade-out starts at $time';
+  }
 
   @override
   String get sleepTimerFadeOff => 'Fade-out off';
@@ -2018,4 +1997,10 @@ class AppLocalizationsMl extends AppLocalizations {
   @override
   String get sleepTimerCancelNote =>
       'Playback volume returns to normal when cancelled.';
+
+  @override
+  String get seekForward15Seconds => 'Seek forward 15 seconds';
+
+  @override
+  String get seekBackward15Seconds => 'Seek backward 15 seconds';
 }

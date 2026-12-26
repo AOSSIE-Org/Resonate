@@ -50,10 +50,7 @@ Future<void> pumpStoriesPage(
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(
-    ProviderScope(
-      overrides: overrides,
-      child: storiesTestApp(child),
-    ),
+    ProviderScope(overrides: overrides, child: storiesTestApp(child)),
   );
 }
 
@@ -124,13 +121,12 @@ RecordedChapter fakeRecordedChapter({
   String transcript = '',
   int durationMs = 65000,
   DateTime? recordedAt,
-}) =>
-    RecordedChapter(
-      id: id,
-      title: title,
-      description: description,
-      audioFilePath: '/recordings/$id.wav',
-      durationMs: durationMs,
-      transcript: transcript,
-      recordedAt: recordedAt ?? DateTime.utc(2026, 3, 4, 10, 30),
-    );
+}) => RecordedChapter(
+  id: id,
+  title: title,
+  description: description,
+  audioFilePath: '/recordings/$id.wav',
+  durationMs: durationMs,
+  transcript: transcript,
+  recordedAt: recordedAt ?? DateTime.utc(2026, 3, 4, 10, 30),
+);

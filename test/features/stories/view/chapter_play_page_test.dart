@@ -28,8 +28,6 @@ class _StubChapterPlayer extends ChapterPlayer {
     required String audioUrl,
     required String lyrics,
     required Duration duration,
-    required String chapterId,
-    required String storyId,
   }) {
     initializedWith = (audioUrl: audioUrl, lyrics: lyrics, duration: duration);
     lyricController.load(lyrics);
@@ -235,11 +233,11 @@ void main() {
         state: const ChapterPlayerState(isPlaying: true, sliderProgress: 20000),
       );
 
-      await tester.tap(find.bySemanticsLabel('+15s'));
+      await tester.tap(find.bySemanticsLabel('Seek forward 15 seconds'));
       await tester.pump();
       expect(player.seekForwardCount, 1);
 
-      await tester.tap(find.bySemanticsLabel('-15s'));
+      await tester.tap(find.bySemanticsLabel('Seek backward 15 seconds'));
       await tester.pump();
       expect(player.seekBackwardCount, 1);
     });

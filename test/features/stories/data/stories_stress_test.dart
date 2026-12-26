@@ -345,7 +345,11 @@ void main() {
         ..writeAsBytesSync(List<int>.filled(1024, 0));
 
       await repo.pushChaptersToStory([
-        fakeChapter(chapterId: 'c1', coverImageUrl: sized.path, audioFileUrl: '/tmp/audio.m4a'),
+        fakeChapter(
+          chapterId: 'c1',
+          coverImageUrl: sized.path,
+          audioFileUrl: '/tmp/audio.m4a',
+        ),
       ], 's1');
 
       verify(
@@ -377,7 +381,11 @@ void main() {
       ).thenAnswer((_) async => chapterRow());
 
       await repo.pushChaptersToStory([
-        fakeChapter(chapterId: 'c1', coverImageUrl: '/tmp/cover.png', audioFileUrl: '/tmp/audio.m4a'),
+        fakeChapter(
+          chapterId: 'c1',
+          coverImageUrl: '/tmp/cover.png',
+          audioFileUrl: '/tmp/audio.m4a',
+        ),
       ], 's1');
 
       verify(
@@ -401,7 +409,11 @@ void main() {
 
       expect(
         repo.pushChaptersToStory([
-          fakeChapter(chapterId: 'c1', coverImageUrl: '/tmp/cover.png', audioFileUrl: '/tmp/audio.m4a'),
+          fakeChapter(
+            chapterId: 'c1',
+            coverImageUrl: '/tmp/cover.png',
+            audioFileUrl: '/tmp/audio.m4a',
+          ),
         ], 's1'),
         throwsA(isA<StoriesFailureUpload>()),
       );
@@ -427,7 +439,9 @@ void main() {
         ),
       ).thenAnswer((_) async => chapterRow());
 
-      await repo.pushChaptersToStory([fakeChapter(chapterId: 'c1', audioFileUrl: '/tmp/audio.m4a')], 's1');
+      await repo.pushChaptersToStory([
+        fakeChapter(chapterId: 'c1', audioFileUrl: '/tmp/audio.m4a'),
+      ], 's1');
 
       verify(
         tables.updateRow(
@@ -451,7 +465,9 @@ void main() {
       ).thenThrow(AppwriteException('bad schema', 400));
 
       expect(
-        repo.pushChaptersToStory([fakeChapter(chapterId: 'c1', audioFileUrl: '/tmp/audio.m4a')], 's1'),
+        repo.pushChaptersToStory([
+          fakeChapter(chapterId: 'c1', audioFileUrl: '/tmp/audio.m4a'),
+        ], 's1'),
         throwsA(isA<AppwriteException>()),
       );
     });

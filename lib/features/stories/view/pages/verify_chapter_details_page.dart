@@ -110,7 +110,6 @@ class _VerifyChapterDetailsPageState
           .read(createStoryProvider.notifier)
           .buildRecordedChapter(
             chapterId: model.id,
-            storyId: model.storyId,
             title: titleController.text,
             description: aboutController.text,
             coverImgPath:

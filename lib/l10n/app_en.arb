@@ -2509,7 +2509,7 @@
     "@eulaDecline": {
         "description": "Button that rejects the End User License Agreement; declining signs the user out."
     },
-    "sleepTimer": "Sleep Timer",
+    "sleepTimer": "Zen-Sleep Timer",
     "@sleepTimer": {
         "description": "Title for the sleep timer feature."
     },
@@ -2517,25 +2517,9 @@
     "@sleepTimerSubtitle": {
         "description": "Subtitle explaining the sleep timer feature."
     },
-    "sleepTimer15m": "15 minutes",
-    "@sleepTimer15m": {
-        "description": "Preset option for 15 minutes."
-    },
-    "sleepTimer30m": "30 minutes",
-    "@sleepTimer30m": {
-        "description": "Preset option for 30 minutes."
-    },
-    "sleepTimer45m": "45 minutes",
-    "@sleepTimer45m": {
-        "description": "Preset option for 45 minutes."
-    },
-    "sleepTimer60m": "60 minutes",
-    "@sleepTimer60m": {
-        "description": "Preset option for 60 minutes."
-    },
-    "sleepTimerCustom": "Custom",
-    "@sleepTimerCustom": {
-        "description": "Custom duration option."
+    "sleepTimerDuration": "Duration",
+    "@sleepTimerDuration": {
+        "description": "Duration section header in sleep timer setup."
     },
     "sleepTimerEndOfChapter": "End of Chapter",
     "@sleepTimerEndOfChapter": {
@@ -2544,22 +2528,6 @@
     "sleepTimerActive": "Sleep timer active",
     "@sleepTimerActive": {
         "description": "Label shown when sleep timer is running."
-    },
-    "sleepTimerCancel": "Cancel",
-    "@sleepTimerCancel": {
-        "description": "Button to cancel the sleep timer."
-    },
-    "sleepTimerSet": "Set",
-    "@sleepTimerSet": {
-        "description": "Button to set the sleep timer."
-    },
-    "sleepTimerHours": "Hours",
-    "@sleepTimerHours": {
-        "description": "Label for hours in custom duration picker."
-    },
-    "sleepTimerMinutes": "Minutes",
-    "@sleepTimerMinutes": {
-        "description": "Label for minutes in custom duration picker."
     },
     "sleepTimerFadeOut": "Fading out…",
     "@sleepTimerFadeOut": {
@@ -2598,7 +2566,7 @@
     "@sleepTimerMinRange": {
         "description": "Minimum duration label on the sleep timer slider."
     },
-    "sleepTimerMaxRange": "2 hours",
+    "sleepTimerMaxRange": "8 hours",
     "@sleepTimerMaxRange": {
         "description": "Maximum duration label on the sleep timer slider."
     },
@@ -2606,9 +2574,14 @@
     "@sleepTimerGentleFadeOut": {
         "description": "Title for the gentle fade-out toggle in sleep timer setup."
     },
-    "sleepTimerGentleFadeOutDesc": "Lower volume during the last 30 seconds",
+    "sleepTimerGentleFadeOutDesc": "Lower volume during the last {seconds} seconds",
     "@sleepTimerGentleFadeOutDesc": {
-        "description": "Subtitle explaining the gentle fade-out toggle."
+        "description": "Subtitle explaining the gentle fade-out toggle.",
+        "placeholders": {
+            "seconds": {
+                "type": "int"
+            }
+        }
     },
     "sleepTimerStart": "Start Timer",
     "@sleepTimerStart": {
@@ -2622,9 +2595,14 @@
     "@sleepTimerRemaining": {
         "description": "Uppercase label below the remaining countdown."
     },
-    "sleepTimerFadeStartsAt": "Fade-out starts at 00:30",
+    "sleepTimerFadeStartsAt": "Fade-out starts at {time}",
     "@sleepTimerFadeStartsAt": {
-        "description": "Status pill text indicating when fade-out begins."
+        "description": "Status pill text indicating when fade-out begins.",
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
     },
     "sleepTimerFadeOff": "Fade-out off",
     "@sleepTimerFadeOff": {
@@ -2645,5 +2623,13 @@
     "sleepTimerCancelNote": "Playback volume returns to normal when cancelled.",
     "@sleepTimerCancelNote": {
         "description": "Footer note in the active sleep timer sheet."
+    },
+    "seekForward15Seconds": "Seek forward 15 seconds",
+    "@seekForward15Seconds": {
+        "description": "Accessibility label for the 15-second forward seek button."
+    },
+    "seekBackward15Seconds": "Seek backward 15 seconds",
+    "@seekBackward15Seconds": {
+        "description": "Accessibility label for the 15-second backward seek button."
     }
 }

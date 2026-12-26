@@ -74,12 +74,13 @@ void main() {
 
   group('semantic story search', () {
     test('asks for a hybrid ranking over the story index', () async {
-      storyIndex().hits = [meiliStoryHit(title: 'Leg day', tags: const ['gym'])];
+      storyIndex().hits = [
+        meiliStoryHit(title: 'Leg day', tags: const ['gym']),
+      ];
 
-      final result = await repo(useMeilisearch: true).search(
-        'fitness motivation',
-        'me',
-      );
+      final result = await repo(
+        useMeilisearch: true,
+      ).search('fitness motivation', 'me');
 
       expect(result.stories.single.title, 'Leg day');
       expect(result.stories.single.tags, ['gym']);
@@ -109,36 +110,42 @@ void main() {
       expect(storyIndex().queries.last!.toSparseMap()['hybrid'], isNull);
     });
 
-    test('falls back to Appwrite when the index cannot answer at all', () async {
-      storyIndex().errors = [
-        MeiliSearchApiException('unreachable'),
-        MeiliSearchApiException('unreachable'),
-      ];
-      stubAppwriteStories([appwriteStoryRow()]);
+    test(
+      'falls back to Appwrite when the index cannot answer at all',
+      () async {
+        storyIndex().errors = [
+          MeiliSearchApiException('unreachable'),
+          MeiliSearchApiException('unreachable'),
+        ];
+        stubAppwriteStories([appwriteStoryRow()]);
 
-      final result = await repo(useMeilisearch: true).search('gym', 'me');
+        final result = await repo(useMeilisearch: true).search('gym', 'me');
 
-      expect(result.stories.single.title, 'From Appwrite');
-      expect(storyIndex().queries, hasLength(2));
-    });
+        expect(result.stories.single.title, 'From Appwrite');
+        expect(storyIndex().queries, hasLength(2));
+      },
+    );
 
-    test('returns nothing rather than throwing when both sources fail', () async {
-      storyIndex().errors = [
-        MeiliSearchApiException('unreachable'),
-        MeiliSearchApiException('unreachable'),
-      ];
-      when(
-        tables.listRows(
-          databaseId: databaseId,
-          tableId: storyTableId,
-          queries: anyNamed('queries'),
-        ),
-      ).thenThrow(Exception('offline'));
+    test(
+      'returns nothing rather than throwing when both sources fail',
+      () async {
+        storyIndex().errors = [
+          MeiliSearchApiException('unreachable'),
+          MeiliSearchApiException('unreachable'),
+        ];
+        when(
+          tables.listRows(
+            databaseId: databaseId,
+            tableId: storyTableId,
+            queries: anyNamed('queries'),
+          ),
+        ).thenThrow(Exception('offline'));
 
-      final result = await repo(useMeilisearch: true).search('gym', 'me');
+        final result = await repo(useMeilisearch: true).search('gym', 'me');
 
-      expect(result.stories, isEmpty);
-    });
+        expect(result.stories, isEmpty);
+      },
+    );
 
     test('never touches the index while Meilisearch is off', () async {
       stubAppwriteStories([appwriteStoryRow()]);

@@ -96,8 +96,6 @@ void main() {
       audioUrl: 'http://audio/c1.mp3',
       lyrics: '',
       duration: const Duration(seconds: 30),
-      chapterId: 'c1',
-      storyId: 's1',
     );
     return notifier;
   }

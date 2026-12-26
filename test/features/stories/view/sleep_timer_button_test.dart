@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:resonate/features/stories/data/services/chapter_audio_access.dart';
+import 'package:resonate/features/stories/data/chapter_playback_progress.dart';
+import 'package:resonate/features/stories/model/chapter_player_state.dart';
 import 'package:resonate/features/stories/model/sleep_timer_state.dart';
 import 'package:resonate/features/stories/view/pages/chapter_play_page.dart';
 import 'package:resonate/features/stories/view/widgets/sleep_timer_button.dart';
@@ -12,6 +13,9 @@ import 'stories_test_helpers.dart';
 
 class _StubChapterPlayer extends ChapterPlayer {
   @override
+  ChapterPlayerState build(String chapterId) => const ChapterPlayerState();
+
+  @override
   Duration get chapterDuration => const Duration(minutes: 20);
 
   @override
@@ -19,8 +23,6 @@ class _StubChapterPlayer extends ChapterPlayer {
     required String audioUrl,
     required String lyrics,
     required Duration duration,
-    required String chapterId,
-    required String storyId,
   }) {}
 }
 
@@ -102,9 +104,9 @@ void main() {
       await tester.pumpAndSettle();
 
       // Expanded pill is visible; collapsed compact button is hidden at opacity 0.
-      expect(find.text('Sleep Timer'), findsOneWidget);
+      expect(find.text('Zen-Sleep Timer'), findsOneWidget);
       final pillFinder = find.ancestor(
-        of: find.text('Sleep Timer'),
+        of: find.text('Zen-Sleep Timer'),
         matching: find.byType(SleepTimerButton),
       );
       expect(pillFinder, findsOneWidget);
@@ -119,8 +121,8 @@ void main() {
       expect(pillCenter.dy, greaterThan(playCenter.dy));
 
       // Verify -15s and +15s buttons flank Play/Pause
-      final replayFinder = find.bySemanticsLabel('-15s');
-      final forwardFinder = find.bySemanticsLabel('+15s');
+      final replayFinder = find.bySemanticsLabel('Seek backward 15 seconds');
+      final forwardFinder = find.bySemanticsLabel('Seek forward 15 seconds');
       expect(replayFinder, findsOneWidget);
       expect(forwardFinder, findsOneWidget);
       expect(tester.getCenter(replayFinder).dx, lessThan(playCenter.dx));
@@ -174,12 +176,10 @@ void main() {
         const Center(child: SleepTimerButton(chapterId: 'c1')),
         overrides: [
           sleepTimerProvider('c1').overrideWith(() => sleepTimer),
-          chapterDurationProvider(
-            'c1',
-          ).overrideWith((_) => const Duration(minutes: 20)),
-          chapterCurrentPositionProvider(
-            'c1',
-          ).overrideWith((_) => const Duration(minutes: 7, seconds: 20)),
+          chapterPlaybackProgressProvider('c1').overrideWithValue((
+            position: const Duration(minutes: 7, seconds: 20),
+            duration: const Duration(minutes: 20),
+          )),
         ],
       );
       await tester.pump();

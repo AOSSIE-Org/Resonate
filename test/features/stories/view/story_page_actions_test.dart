@@ -39,8 +39,6 @@ class _StubPlayer extends ChapterPlayer {
     required String audioUrl,
     required String lyrics,
     required Duration duration,
-    required String chapterId,
-    required String storyId,
   }) {}
 }
 

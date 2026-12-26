@@ -37,7 +37,6 @@ migrate_working_dir/
 lib/firebase_options.dart
 firebase.json
 
-
 # Symbolication related
 app.*.symbols
 
@@ -53,3 +52,6 @@ app.*.map.json
 .vscode/
 appwrite
 ios/Runner/GoogleService-Info.plist
+
+# FVM Version Cache
+.fvm/

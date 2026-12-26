@@ -3404,7 +3404,7 @@ abstract class AppLocalizations {
   /// Title for the sleep timer feature.
   ///
   /// In en, this message translates to:
-  /// **'Sleep Timer'**
+  /// **'Zen-Sleep Timer'**
   String get sleepTimer;
 
   /// Subtitle explaining the sleep timer feature.
@@ -3413,35 +3413,11 @@ abstract class AppLocalizations {
   /// **'Stop playback after a set time'**
   String get sleepTimerSubtitle;
 
-  /// Preset option for 15 minutes.
+  /// Duration section header in sleep timer setup.
   ///
   /// In en, this message translates to:
-  /// **'15 minutes'**
-  String get sleepTimer15m;
-
-  /// Preset option for 30 minutes.
-  ///
-  /// In en, this message translates to:
-  /// **'30 minutes'**
-  String get sleepTimer30m;
-
-  /// Preset option for 45 minutes.
-  ///
-  /// In en, this message translates to:
-  /// **'45 minutes'**
-  String get sleepTimer45m;
-
-  /// Preset option for 60 minutes.
-  ///
-  /// In en, this message translates to:
-  /// **'60 minutes'**
-  String get sleepTimer60m;
-
-  /// Custom duration option.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom'**
-  String get sleepTimerCustom;
+  /// **'Duration'**
+  String get sleepTimerDuration;
 
   /// Option to stop at end of current chapter.
   ///
@@ -3454,30 +3430,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sleep timer active'**
   String get sleepTimerActive;
-
-  /// Button to cancel the sleep timer.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel'**
-  String get sleepTimerCancel;
-
-  /// Button to set the sleep timer.
-  ///
-  /// In en, this message translates to:
-  /// **'Set'**
-  String get sleepTimerSet;
-
-  /// Label for hours in custom duration picker.
-  ///
-  /// In en, this message translates to:
-  /// **'Hours'**
-  String get sleepTimerHours;
-
-  /// Label for minutes in custom duration picker.
-  ///
-  /// In en, this message translates to:
-  /// **'Minutes'**
-  String get sleepTimerMinutes;
 
   /// Label shown during fade out.
   ///
@@ -3530,7 +3482,7 @@ abstract class AppLocalizations {
   /// Maximum duration label on the sleep timer slider.
   ///
   /// In en, this message translates to:
-  /// **'2 hours'**
+  /// **'8 hours'**
   String get sleepTimerMaxRange;
 
   /// Title for the gentle fade-out toggle in sleep timer setup.
@@ -3542,8 +3494,8 @@ abstract class AppLocalizations {
   /// Subtitle explaining the gentle fade-out toggle.
   ///
   /// In en, this message translates to:
-  /// **'Lower volume during the last 30 seconds'**
-  String get sleepTimerGentleFadeOutDesc;
+  /// **'Lower volume during the last {seconds} seconds'**
+  String sleepTimerGentleFadeOutDesc(int seconds);
 
   /// Primary CTA button to start the sleep timer.
   ///
@@ -3566,8 +3518,8 @@ abstract class AppLocalizations {
   /// Status pill text indicating when fade-out begins.
   ///
   /// In en, this message translates to:
-  /// **'Fade-out starts at 00:30'**
-  String get sleepTimerFadeStartsAt;
+  /// **'Fade-out starts at {time}'**
+  String sleepTimerFadeStartsAt(String time);
 
   /// Status pill text when gentle fade-out is disabled.
   ///
@@ -3598,6 +3550,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Playback volume returns to normal when cancelled.'**
   String get sleepTimerCancelNote;
+
+  /// Accessibility label for the 15-second forward seek button.
+  ///
+  /// In en, this message translates to:
+  /// **'Seek forward 15 seconds'**
+  String get seekForward15Seconds;
+
+  /// Accessibility label for the 15-second backward seek button.
+  ///
+  /// In en, this message translates to:
+  /// **'Seek backward 15 seconds'**
+  String get seekBackward15Seconds;
 }
 
 class _AppLocalizationsDelegate

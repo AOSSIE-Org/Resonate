@@ -20,7 +20,6 @@ import 'package:resonate/utils/ui_sizes.dart';
 
 import 'stories_test_helpers.dart';
 
-
 Future<void> pumpLiveChapterPage(
   WidgetTester tester, {
   required List<Override> overrides,

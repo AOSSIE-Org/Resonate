@@ -265,9 +265,10 @@ class _SeekButton extends StatelessWidget {
       ),
     );
 
+    final l10n = AppLocalizations.of(context)!;
     return Semantics(
       button: true,
-      label: isForward ? '+15s' : '-15s',
+      label: isForward ? l10n.seekForward15Seconds : l10n.seekBackward15Seconds,
       excludeSemantics: true,
       child: Material(
         color: scheme.surfaceContainerHighest,

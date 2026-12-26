@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:resonate/features/stories/data/chapter_playback_progress.dart';
 import 'package:resonate/features/stories/data/services/chapter_audio.dart';
-import 'package:resonate/features/stories/data/services/chapter_audio_access.dart';
 import 'package:resonate/features/stories/model/sleep_timer_state.dart';
 import 'package:resonate/features/stories/viewmodel/sleep_timer_notifier.dart';
 
@@ -75,8 +75,9 @@ void main() {
     return ProviderContainer(
       overrides: [
         chapterAudioForChapterProvider('c1').overrideWithValue(audio),
-        chapterCurrentPositionProvider('c1').overrideWith((_) => currentPos),
-        chapterDurationProvider('c1').overrideWith((_) => chapterDur),
+        chapterPlaybackProgressProvider(
+          'c1',
+        ).overrideWithValue((position: currentPos, duration: chapterDur)),
       ],
     );
   }
@@ -104,7 +105,7 @@ void main() {
   });
 
   testWidgets(
-    '30s linear fade-out lowers volume to 0.0, pauses, and restores original volume',
+    '60s linear fade-out lowers volume to 0.0, pauses, and restores original volume',
     (tester) async {
       audio._volume = 0.8;
       final container = makeContainer();
@@ -118,22 +119,22 @@ void main() {
         ..nowProvider = tester.binding.clock.now;
       await notifier.start(
         mode: SleepTimerMode.custom,
-        customDuration: const Duration(seconds: 40),
+        customDuration: const Duration(seconds: 70),
         endOfChapter: false,
       );
 
-      // Elapse 10 seconds -> hits 30s remaining, fade-out begins
+      // Elapse 10 seconds -> hits 60s remaining, fade-out begins
       await tester.pump(const Duration(seconds: 10));
       expect(sub.read().isFading, isTrue);
       expect(audio.pauseCount, 0);
 
-      // Elapse 15 seconds into fade -> volume roughly halved
-      await tester.pump(const Duration(seconds: 15));
+      // Elapse 30 seconds into fade -> volume roughly halved
+      await tester.pump(const Duration(seconds: 30));
       expect(audio.currentVolume, closeTo(0.4, 0.05));
       expect(audio.pauseCount, 0);
 
-      // Elapse remaining 15 seconds -> volume reaches 0.0, pauses, restores 0.8
-      await tester.pump(const Duration(seconds: 15));
+      // Elapse remaining 30 seconds -> volume reaches 0.0, pauses, restores 0.8
+      await tester.pump(const Duration(seconds: 30));
       expect(audio.pauseCount, 1);
       expect(audio.volumeHistory, contains(0.0));
       expect(audio.currentVolume, 0.8);
@@ -161,7 +162,7 @@ void main() {
       endOfChapter: false,
     );
 
-    await tester.pump(const Duration(seconds: 10));
+    await tester.pump(const Duration(seconds: 20));
     expect(sub.read().isFading, isTrue);
     expect(audio.currentVolume, lessThan(0.8));
 
@@ -262,7 +263,7 @@ void main() {
   testWidgets('endOfChapter tracks playback position and triggers fade-out', (
     tester,
   ) async {
-    currentPos = const Duration(minutes: 9);
+    currentPos = const Duration(minutes: 8, seconds: 30);
     chapterDur = const Duration(minutes: 10);
 
     final container = makeContainer();
@@ -271,7 +272,7 @@ void main() {
     final notifier = container.read(sleepTimerProvider('c1').notifier);
     await notifier.start(mode: SleepTimerMode.endOfChapter, endOfChapter: true);
 
-    expect(sub.read().remaining, const Duration(minutes: 1));
+    expect(sub.read().remaining, const Duration(minutes: 1, seconds: 30));
 
     audio.emitPosition(const Duration(minutes: 9, seconds: 35));
     await tester.pump();

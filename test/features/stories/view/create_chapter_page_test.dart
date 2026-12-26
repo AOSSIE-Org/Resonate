@@ -27,7 +27,6 @@ class _ChapterBuildingRepository extends FakeStoriesRepository {
     required String coverImgPath,
     required String audioFilePath,
     required String lyricsFilePath,
-    String storyId = '',
   }) async {
     builtWith = (
       title: title,
