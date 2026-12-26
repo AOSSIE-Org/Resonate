@@ -440,6 +440,130 @@ void main() {
       );
     });
   });
+  // A refresh or a room fetch can outlive the account it was started for. If
+  // its result is applied afterwards, the previous account's rooms land in the
+  // new account's list, so both paths check the session generation.
+  group('LiveRooms account switch', () {
+    late FakeAuthRepository auth;
+    late List<Completer<RowList>> loads;
+
+    Future<ProviderContainer> open() async {
+      loads = [];
+      auth = FakeAuthRepository(
+        AuthState.authenticated(fakeAuthUser(uid: 'alice')),
+      );
+      when(tables.listRows(
+        databaseId: databaseId,
+        tableId: roomsTableId,
+        queries: anyNamed('queries'),
+      )).thenAnswer((_) {
+        final pending = Completer<RowList>();
+        loads.add(pending);
+        return pending.future;
+      });
+      final container = await installTestRootContainer(
+        authRepository: auth,
+        tables: tables,
+        realtime: realtime,
+        functions: functions,
+      );
+      addTearDown(() {
+        for (final pending in loads) {
+          if (!pending.isCompleted) {
+            pending.complete(RowList(total: 0, rows: []));
+          }
+        }
+      });
+      return container;
+    }
+
+    // Resolves the oldest load still in flight.
+    Future<void> resolveLoad(List<Row> rows) async {
+      final pending = loads.removeAt(0);
+      pending.complete(RowList(total: rows.length, rows: rows));
+      await pumpEventQueue();
+    }
+
+    Future<void> signIn(ProviderContainer container, String uid) async {
+      auth.state = AuthState.authenticated(fakeAuthUser(uid: uid));
+      await auth.refresh();
+      await pumpEventQueue();
+    }
+
+    List<String> idsIn(ProviderContainer container) => [
+      for (final room in container.read(liveRoomsProvider).value!) room.id,
+    ];
+
+    test('a refresh started as the old account cannot replace the new list',
+        () async {
+      final container = await open();
+
+      final firstLoad = container.read(liveRoomsProvider.future);
+      await resolveLoad([_roomRow(id: 'a1')]);
+      await firstLoad;
+      expect(idsIn(container), ['a1']);
+
+      final refreshing = container.read(liveRoomsProvider.notifier).refresh();
+      await pumpEventQueue();
+      final staleLoad = loads.removeAt(0);
+
+      await signIn(container, 'bob');
+      final bobLoad = container.read(liveRoomsProvider.future);
+      await resolveLoad([_roomRow(id: 'b1')]);
+      await bobLoad;
+
+      await signIn(container, 'alice');
+      final aliceLoad = container.read(liveRoomsProvider.future);
+      await resolveLoad([_roomRow(id: 'a1')]);
+      await aliceLoad;
+
+      staleLoad.complete(RowList(total: 1, rows: [_roomRow(id: 'stale')]));
+      await refreshing;
+      await pumpEventQueue();
+
+      expect(idsIn(container), ['a1']);
+    });
+
+    test('a room fetch started as the old account cannot add to the new list',
+        () async {
+      final container = await open();
+
+      final pendingRoom = Completer<Row>();
+      when(tables.getRow(
+        databaseId: databaseId,
+        tableId: roomsTableId,
+        rowId: 'a2',
+      )).thenAnswer((_) => pendingRoom.future);
+
+      final firstLoad = container.read(liveRoomsProvider.future);
+      await resolveLoad([_roomRow(id: 'a1')]);
+      await firstLoad;
+
+      final incoming = _roomRow(id: 'a2');
+      roomEvents.add(RealtimeMessage(
+        events: ['databases.$databaseId.tables.$roomsTableId.rows.a2.create'],
+        payload: {...incoming.toMap()..remove('data'), ...incoming.data},
+        channels: ['databases.$databaseId.tables.$roomsTableId.rows'],
+        timestamp: '',
+      ));
+      await pumpEventQueue();
+
+      await signIn(container, 'bob');
+      final bobLoad = container.read(liveRoomsProvider.future);
+      await resolveLoad([_roomRow(id: 'b1')]);
+      await bobLoad;
+
+      await signIn(container, 'alice');
+      final aliceLoad = container.read(liveRoomsProvider.future);
+      await resolveLoad([_roomRow(id: 'a1')]);
+      await aliceLoad;
+
+      pendingRoom.complete(incoming);
+      await pumpEventQueue();
+
+      expect(idsIn(container), ['a1']);
+    });
+  });
 }
 
 MockExecution _execution(Map<String, dynamic> body) {
