@@ -2508,5 +2508,15 @@
     "eulaDecline": "Decline",
     "@eulaDecline": {
         "description": "Button that rejects the End User License Agreement; declining signs the user out."
+    },
+    "ratingValue": "Rating: {rating}/5.0",
+    "@ratingValue": {
+        "description": "Displays the selected pair chat rating out of 5.0.",
+        "placeholders": {
+            "rating": {
+                "type": "String",
+                "example": "2.5"
+            }
+        }
     }
 }
