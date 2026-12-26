@@ -19,6 +19,14 @@ part 'generated/room_session.g.dart';
 
 enum ParticipantRole { moderator, speaker, listener }
 
+enum ReportAndKickResult {
+  success,
+  reportFailed,
+  banFailed,
+  kickFailed,
+  banAndKickFailed,
+}
+
 @riverpod
 class RoomSession extends _$RoomSession {
   StreamSubscription<RealtimeMessage>? _participantSub;
@@ -404,7 +412,7 @@ class RoomSession extends _$RoomSession {
     }
   }
 
-  Future<bool> reportAndKick(
+  Future<ReportAndKickResult> reportAndKick(
     AppwriteRoom appwriteRoom,
     Participant participant, {
     required ReportDraft report,
@@ -422,14 +430,27 @@ class RoomSession extends _$RoomSession {
       );
     } catch (e) {
       log('reportAndKick: submitting the report failed: $e');
-      return false;
+      return ReportAndKickResult.reportFailed;
     }
-    await repo.reportParticipant(
-      roomId: appwriteRoom.id,
-      participantUid: participant.uid,
-      currentReported: appwriteRoom.reportedUsers,
-    );
-    await kickOutParticipant(appwriteRoom, participant);
-    return true;
+
+    var result = ReportAndKickResult.success;
+    try {
+      await repo.reportParticipant(
+        roomId: appwriteRoom.id,
+        participantUid: participant.uid,
+      );
+    } catch (e) {
+      log('reportAndKick: saving the ban failed: $e');
+      result = ReportAndKickResult.banFailed;
+    }
+    try {
+      await kickOutParticipant(appwriteRoom, participant);
+    } catch (e) {
+      log('reportAndKick: removing the participant failed: $e');
+      return result == ReportAndKickResult.banFailed
+          ? ReportAndKickResult.banAndKickFailed
+          : ReportAndKickResult.kickFailed;
+    }
+    return result;
   }
 }

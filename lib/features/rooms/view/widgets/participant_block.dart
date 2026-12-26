@@ -84,13 +84,30 @@ class ParticipantBlock extends ConsumerWidget {
     if (draft == null) return;
 
     final notifier = ref.read(roomSessionProvider(room).notifier);
-    final filed = kick
-        ? await notifier.reportAndKick(room, participant, report: draft)
-        : await notifier.reportParticipantOnly(participant, report: draft);
+    final ReportAndKickResult result;
+    if (kick) {
+      result = await notifier.reportAndKick(room, participant, report: draft);
+    } else {
+      final filed = await notifier.reportParticipantOnly(
+        participant,
+        report: draft,
+      );
+      result = filed
+          ? ReportAndKickResult.success
+          : ReportAndKickResult.reportFailed;
+    }
+    final message = switch (result) {
+      ReportAndKickResult.success => l10n.reportSubmitted,
+      ReportAndKickResult.reportFailed => l10n.reportFailed,
+      ReportAndKickResult.banFailed => l10n.participantBanFailed,
+      ReportAndKickResult.kickFailed => l10n.reportKickFailed,
+      ReportAndKickResult.banAndKickFailed => l10n.reportBanAndKickFailed,
+    };
+    final success = result == ReportAndKickResult.success;
     customSnackbar(
-      filed ? l10n.success : l10n.error,
-      filed ? l10n.reportSubmitted : l10n.reportFailed,
-      filed ? LogType.success : LogType.error,
+      success ? l10n.success : l10n.error,
+      message,
+      success ? LogType.success : LogType.error,
     );
   }
 

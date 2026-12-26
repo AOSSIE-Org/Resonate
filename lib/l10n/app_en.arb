@@ -1774,6 +1774,18 @@
     "@reportFailed": {
         "description": "Message shown when a report submission fails."
     },
+    "participantBanFailed": "Participant removed, but the ban could not be saved.",
+    "@participantBanFailed": {
+        "description": "Message shown when a participant is kicked but their room ban could not be saved."
+    },
+    "reportKickFailed": "Report submitted, but the participant could not be removed.",
+    "@reportKickFailed": {
+        "description": "Message shown after reporting and banning a participant when the kick fails."
+    },
+    "reportBanAndKickFailed": "Report submitted, but the participant could not be removed and the ban could not be saved.",
+    "@reportBanAndKickFailed": {
+        "description": "Message shown after reporting a participant when both the ban and kick fail."
+    },
     "additionalDetailsOptional": "Additional details (optional)",
     "@additionalDetailsOptional": {
         "description": "Label for an optional input field for additional details in a report."
