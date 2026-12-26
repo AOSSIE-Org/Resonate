@@ -12,6 +12,7 @@ import 'app_localizations_hi.dart';
 import 'app_localizations_kn.dart';
 import 'app_localizations_ml.dart';
 import 'app_localizations_mr.dart';
+import 'app_localizations_or.dart';
 import 'app_localizations_pa.dart';
 import 'app_localizations_raj.dart';
 import 'app_localizations_ta.dart';
@@ -109,6 +110,7 @@ abstract class AppLocalizations {
     Locale('kn'),
     Locale('ml'),
     Locale('mr'),
+    Locale('or'),
     Locale('pa'),
     Locale('raj'),
     Locale('ta'),
@@ -3420,6 +3422,7 @@ class _AppLocalizationsDelegate
     'kn',
     'ml',
     'mr',
+    'or',
     'pa',
     'raj',
     'ta',
@@ -3446,6 +3449,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsMl();
     case 'mr':
       return AppLocalizationsMr();
+    case 'or':
+      return AppLocalizationsOr();
     case 'pa':
       return AppLocalizationsPa();
     case 'raj':

@@ -24,6 +24,7 @@
 		<string>kn</string>
 		<string>ml</string>
 		<string>mr</string>
+		<string>or</string>
 		<string>pa</string>
 		<string>ta</string>
 	</array>
@@ -96,3 +97,5 @@
 	<false/>
 </dict>
 </plist>
+
+

@@ -77,6 +77,7 @@ class _AppPreferencesScreenState extends ConsumerState<AppPreferencesScreen> {
 
   static const Map<String, Language> _customLanguages = {
     'raj': Language('raj', 'Rajasthani', 'राजस्थानी'),
+    'or': Language('or', 'Odia', 'ଓଡ଼ିଆ'),
   };
 
   Language _languageForCode(String code) =>
