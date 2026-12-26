@@ -330,7 +330,7 @@ class _Transcript extends StatelessWidget {
   // Null while this recording is not the one loaded in the player.
   final Duration? position;
   final ValueChanged<Duration> onSeek;
-  
+
   int get _activeIndex {
     final at = position;
     if (at == null) return -1;

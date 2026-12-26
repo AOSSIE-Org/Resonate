@@ -63,9 +63,9 @@ class FilteredListTile extends StatelessWidget {
           trailing: isStory
               ? Text(
                   formatPlayDuration(story!.playDuration),
-                  style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                    fontSize: UiSizes.size_14,
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium!.copyWith(fontSize: UiSizes.size_14),
                 )
               : Row(
                   mainAxisSize: MainAxisSize.min,
@@ -89,9 +89,9 @@ class FilteredListTile extends StatelessWidget {
             "${isStory ? AppLocalizations.of(context)!.story : AppLocalizations.of(context)!.user} · ${isStory ? story!.creatorName : _userName}",
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-              fontSize: UiSizes.size_12,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium!.copyWith(fontSize: UiSizes.size_12),
           ),
         ),
       ),

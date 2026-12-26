@@ -33,9 +33,9 @@ class LiveChapterListTile extends StatelessWidget {
           chapter.chapterDescription,
           overflow: TextOverflow.ellipsis,
           maxLines: 2,
-          style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-            fontSize: UiSizes.size_12,
-          ),
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium!.copyWith(fontSize: UiSizes.size_12),
         ),
         trailing: Text(AppLocalizations.of(context)!.live),
       ),

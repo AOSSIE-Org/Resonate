@@ -26,10 +26,7 @@ void main() {
 
   group('normalizeStoryTags', () {
     test('normalises every tag', () {
-      expect(normalizeStoryTags([' AI ', 'Tech  Talks']), [
-        'ai',
-        'tech talks',
-      ]);
+      expect(normalizeStoryTags([' AI ', 'Tech  Talks']), ['ai', 'tech talks']);
     });
 
     test('drops blanks and duplicates that differ only in case', () {

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:resonate/features/stories/model/chapter.dart';
 import 'package:resonate/features/stories/view/story_format.dart';
 import 'package:resonate/features/stories/viewmodel/chapter_player_notifier.dart';
+import 'package:resonate/features/stories/view/widgets/sleep_timer_button.dart';
 import 'package:resonate/l10n/app_localizations.dart';
 import 'package:resonate/utils/ui_sizes.dart';
 
@@ -43,7 +44,7 @@ class ChapterPlayerView extends ConsumerWidget {
           children: [
             AnimatedPositioned(
               duration: const Duration(milliseconds: 100),
-              top: 30 - (progress * 100) < 20 ? 20 : 30 - (progress * 100),
+              top: 25 - (progress * 100) < 20 ? 20 : 25 - (progress * 100),
               left: progress < 0.45 ? 100 + (progress * 100) : 30,
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 100),
@@ -62,9 +63,9 @@ class ChapterPlayerView extends ConsumerWidget {
             ),
             AnimatedPositioned(
               duration: const Duration(milliseconds: 100),
-              top: progress > 0.65 ? 25 : 250 - (2.5 * (progress * 100)),
-              left: 100,
-              right: 100,
+              top: progress > 0.65 ? 25 : 238 - (2.5 * (progress * 100)),
+              left: progress > 0.65 ? 90 : 100,
+              right: progress > 0.65 ? 168 : 100,
               child: Text(
                 chapter.title,
                 maxLines: 1,
@@ -88,7 +89,7 @@ class ChapterPlayerView extends ConsumerWidget {
             // Progress bar + time labels
             AnimatedPositioned(
               duration: const Duration(milliseconds: 100),
-              top: progress > 0.65 ? 70 : 300 - (3 * (progress * 100)),
+              top: progress > 0.65 ? 70 : 284 - (3 * (progress * 100)),
               left: 0,
               right: 0,
               child: Padding(
@@ -113,14 +114,20 @@ class ChapterPlayerView extends ConsumerWidget {
                           duration: const Duration(milliseconds: 100),
                           opacity: progress > 0.70 ? 0 : 1,
                           child: Text(
-                            formatChapterLength(playerState.sliderProgress.toInt(), AppLocalizations.of(context)!),
+                            formatChapterLength(
+                              playerState.sliderProgress.toInt(),
+                              AppLocalizations.of(context)!,
+                            ),
                           ),
                         ),
                         AnimatedOpacity(
                           duration: const Duration(milliseconds: 100),
                           opacity: progress > 0.70 ? 0 : 1,
                           child: Text(
-                            formatChapterLength(chapter.playDuration, AppLocalizations.of(context)!),
+                            formatChapterLength(
+                              notifier.chapterDuration.inMilliseconds,
+                              AppLocalizations.of(context)!,
+                            ),
                           ),
                         ),
                       ],
@@ -129,40 +136,162 @@ class ChapterPlayerView extends ConsumerWidget {
                 ),
               ),
             ),
-            // Expanded play button
+            // Expanded playback controls (-15s, Play/Pause, +15s)
             AnimatedPositioned(
               duration: const Duration(milliseconds: 100),
-              top: 350 - (3.3 * (progress * 100)) < 200
+              top: 348 - (3.3 * (progress * 100)) < 200
                   ? 200
-                  : 350 - (3.3 * (progress * 100)),
-              left: 175,
+                  : 348 - (3.3 * (progress * 100)),
+              left: 0,
+              right: 0,
               curve: Curves.easeInOut,
-              child: AnimatedOpacity(
-                duration: const Duration(milliseconds: 200),
-                opacity: progress > 0.45 ? 0 : 1,
-                child: _PlayButton(
-                  isPlaying: playerState.isPlaying,
-                  enabled: progress <= 0.45,
-                  onPressed: notifier.togglePlayPause,
+              child: IgnorePointer(
+                ignoring: progress > 0.45,
+                child: AnimatedOpacity(
+                  duration: const Duration(milliseconds: 200),
+                  opacity: progress > 0.45 ? 0 : 1,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _SeekButton(
+                        isForward: false,
+                        enabled: progress <= 0.45,
+                        onPressed: notifier.seekBackward,
+                      ),
+                      SizedBox(width: UiSizes.width_25),
+                      _PlayButton(
+                        isPlaying: playerState.isPlaying,
+                        enabled: progress <= 0.45,
+                        onPressed: notifier.togglePlayPause,
+                      ),
+                      SizedBox(width: UiSizes.width_25),
+                      _SeekButton(
+                        isForward: true,
+                        enabled: progress <= 0.45,
+                        onPressed: notifier.seekForward,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            // Expanded sleep timer pill centered below Play/Pause
+            AnimatedPositioned(
+              duration: const Duration(milliseconds: 100),
+              curve: Curves.easeInOut,
+              top: 414 - (3.3 * (progress * 100)) < 260
+                  ? 260
+                  : 414 - (3.3 * (progress * 100)),
+              left: 0,
+              right: 0,
+              child: IgnorePointer(
+                ignoring: progress > 0.45,
+                child: AnimatedOpacity(
+                  curve: Curves.easeInOut,
+                  duration: const Duration(milliseconds: 200),
+                  opacity: progress > 0.45 ? 0 : 1,
+                  child: Center(
+                    child: SleepTimerButton(chapterId: chapter.chapterId),
+                  ),
+                ),
+              ),
+            ),
+            // Collapsed compact sleep timer button
+            Positioned(
+              top: 12,
+              right: 68,
+              child: IgnorePointer(
+                ignoring: progress <= 0.45,
+                child: AnimatedOpacity(
+                  curve: Curves.easeInOut,
+                  duration: const Duration(milliseconds: 200),
+                  opacity: progress > 0.45 ? 1 : 0,
+                  child: SleepTimerButton(
+                    chapterId: chapter.chapterId,
+                    compact: true,
+                  ),
                 ),
               ),
             ),
             // Collapsed play button
             Positioned(
-              top: 20,
-              left: 320,
-              child: AnimatedOpacity(
-                curve: Curves.easeInOut,
-                duration: const Duration(milliseconds: 200),
-                opacity: progress > 0.45 ? 1 : 0,
-                child: _PlayButton(
-                  isPlaying: playerState.isPlaying,
-                  enabled: progress > 0.45,
-                  onPressed: notifier.togglePlayPause,
+              top: 12,
+              right: 12,
+              child: IgnorePointer(
+                ignoring: progress <= 0.45,
+                child: AnimatedOpacity(
+                  curve: Curves.easeInOut,
+                  duration: const Duration(milliseconds: 200),
+                  opacity: progress > 0.45 ? 1 : 0,
+                  child: _PlayButton(
+                    isPlaying: playerState.isPlaying,
+                    enabled: progress > 0.45,
+                    onPressed: notifier.togglePlayPause,
+                  ),
                 ),
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SeekButton extends StatelessWidget {
+  const _SeekButton({
+    required this.isForward,
+    required this.enabled,
+    required this.onPressed,
+  });
+
+  final bool isForward;
+  final bool enabled;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final iconWidget = Icon(
+      Icons.replay,
+      size: UiSizes.size_15,
+      color: scheme.onSurfaceVariant,
+    );
+    final label = Text(
+      '15',
+      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+        color: scheme.onSurfaceVariant,
+        fontWeight: FontWeight.w600,
+      ),
+    );
+
+    final l10n = AppLocalizations.of(context)!;
+    return Semantics(
+      button: true,
+      label: isForward ? l10n.seekForward15Seconds : l10n.seekBackward15Seconds,
+      excludeSemantics: true,
+      child: Material(
+        color: scheme.surfaceContainerHighest,
+        shape: const CircleBorder(),
+        child: InkWell(
+          onTap: enabled ? onPressed : null,
+          customBorder: const CircleBorder(),
+          child: SizedBox(
+            width: 48,
+            height: 48,
+            child: Center(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: isForward
+                    ? [
+                        label,
+                        const SizedBox(width: 1),
+                        Transform.flip(flipX: true, child: iconWidget),
+                      ]
+                    : [iconWidget, const SizedBox(width: 1), label],
+              ),
+            ),
+          ),
         ),
       ),
     );

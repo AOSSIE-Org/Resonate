@@ -14,9 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PairChatState {
 
- bool get isAnonymous; String get languageIso; bool get isMicOn; String? get requestDocId; String? get activePairDocId; String? get pairUsername;// Known for every pair; only surfaced when the chat is not anonymous,
-// which is what makes the partner reportable.
- String? get pairUid; String? get pairProfileImageUrl; double get pairRating; List<ResonateUser> get onlineUsers; bool get isUserListLoading;// showing the rating sheet and returning to the tab view.
+ bool get isAnonymous; String get languageIso; bool get isMicOn; String? get requestDocId; String? get activePairDocId; String? get pairUsername; String? get pairUid; String? get pairProfileImageUrl; double get pairRating; List<ResonateUser> get onlineUsers; bool get isUserListLoading;// showing the rating sheet and returning to the tab view.
  bool get ended;
 /// Create a copy of PairChatState
 /// with the given fields replaced by the non-null parameter values.
@@ -229,8 +227,6 @@ class _PairChatState implements PairChatState {
 @override final  String? requestDocId;
 @override final  String? activePairDocId;
 @override final  String? pairUsername;
-// Known for every pair; only surfaced when the chat is not anonymous,
-// which is what makes the partner reportable.
 @override final  String? pairUid;
 @override final  String? pairProfileImageUrl;
 @override@JsonKey() final  double pairRating;

@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-
 class TranscriptLine {
   const TranscriptLine({required this.at, required this.text});
 

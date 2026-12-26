@@ -59,9 +59,7 @@ class RecordedChapterTile extends StatelessWidget {
             fontSize: UiSizes.size_12,
           ),
         ),
-        trailing: Text(
-          formatChapterLength(chapter.durationMs, l10n),
-        ),
+        trailing: Text(formatChapterLength(chapter.durationMs, l10n)),
       ),
     );
   }

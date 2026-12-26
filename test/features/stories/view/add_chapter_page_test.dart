@@ -25,6 +25,7 @@ class _AddChaptersRepository extends FakeStoriesRepository {
     required String coverImgPath,
     required String audioFilePath,
     required String lyricsFilePath,
+    String storyId = '',
   }) async => Chapter(
     chapterId: 'new-1',
     title: title,
@@ -87,9 +88,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-        storiesRepositoryProvider.overrideWithValue(repo),
-        mediaPickerServiceProvider.overrideWithValue(picker),
-      ],
+          storiesRepositoryProvider.overrideWithValue(repo),
+          mediaPickerServiceProvider.overrideWithValue(picker),
+        ],
         child: MaterialApp(
           navigatorKey: navKey,
           localizationsDelegates: const [

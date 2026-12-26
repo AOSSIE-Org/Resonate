@@ -199,7 +199,7 @@ class _ChapterPlayerHeaderDelegate extends SliverPersistentHeaderDelegate {
   }
 
   @override
-  double get maxExtent => 450;
+  double get maxExtent => 480;
 
   @override
   double get minExtent => 120;

@@ -2509,6 +2509,129 @@
     "@eulaDecline": {
         "description": "Button that rejects the End User License Agreement; declining signs the user out."
     },
+    "sleepTimer": "Zen-Sleep Timer",
+    "@sleepTimer": {
+        "description": "Title for the sleep timer feature."
+    },
+    "sleepTimerSubtitle": "Stop playback after a set time",
+    "@sleepTimerSubtitle": {
+        "description": "Subtitle explaining the sleep timer feature."
+    },
+    "sleepTimerDuration": "Duration",
+    "@sleepTimerDuration": {
+        "description": "Duration section header in sleep timer setup."
+    },
+    "sleepTimerEndOfChapter": "End of Chapter",
+    "@sleepTimerEndOfChapter": {
+        "description": "Option to stop at end of current chapter."
+    },
+    "sleepTimerActive": "Sleep timer active",
+    "@sleepTimerActive": {
+        "description": "Label shown when sleep timer is running."
+    },
+    "sleepTimerFadeOut": "Fading out…",
+    "@sleepTimerFadeOut": {
+        "description": "Label shown during fade out."
+    },
+    "sleepTimerFadingShort": "Fading...",
+    "@sleepTimerFadingShort": {
+        "description": "Compact label shown in the active sleep timer pill during fade-out."
+    },
+    "sleepTimer15mShort": "15m",
+    "@sleepTimer15mShort": {
+        "description": "Compact preset chip label for 15 minutes."
+    },
+    "sleepTimer30mShort": "30m",
+    "@sleepTimer30mShort": {
+        "description": "Compact preset chip label for 30 minutes."
+    },
+    "sleepTimer45mShort": "45m",
+    "@sleepTimer45mShort": {
+        "description": "Compact preset chip label for 45 minutes."
+    },
+    "sleepTimer60mShort": "60m",
+    "@sleepTimer60mShort": {
+        "description": "Compact preset chip label for 60 minutes."
+    },
+    "sleepTimerLeft": "{time} left",
+    "@sleepTimerLeft": {
+        "description": "Remaining chapter time label on the End of Chapter option.",
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "sleepTimerMinRange": "1 min",
+    "@sleepTimerMinRange": {
+        "description": "Minimum duration label on the sleep timer slider."
+    },
+    "sleepTimerMaxRange": "8 hours",
+    "@sleepTimerMaxRange": {
+        "description": "Maximum duration label on the sleep timer slider."
+    },
+    "sleepTimerGentleFadeOut": "Gentle fade-out",
+    "@sleepTimerGentleFadeOut": {
+        "description": "Title for the gentle fade-out toggle in sleep timer setup."
+    },
+    "sleepTimerGentleFadeOutDesc": "Lower volume during the last {seconds} seconds",
+    "@sleepTimerGentleFadeOutDesc": {
+        "description": "Subtitle explaining the gentle fade-out toggle.",
+        "placeholders": {
+            "seconds": {
+                "type": "int"
+            }
+        }
+    },
+    "sleepTimerStart": "Start Timer",
+    "@sleepTimerStart": {
+        "description": "Primary CTA button to start the sleep timer."
+    },
+    "sleepTimerActiveSubtitle": "Your chapter will pause when time runs out",
+    "@sleepTimerActiveSubtitle": {
+        "description": "Subtitle shown in the active sleep timer sheet."
+    },
+    "sleepTimerRemaining": "REMAINING",
+    "@sleepTimerRemaining": {
+        "description": "Uppercase label below the remaining countdown."
+    },
+    "sleepTimerFadeStartsAt": "Fade-out starts at {time}",
+    "@sleepTimerFadeStartsAt": {
+        "description": "Status pill text indicating when fade-out begins.",
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "sleepTimerFadeOff": "Fade-out off",
+    "@sleepTimerFadeOff": {
+        "description": "Status pill text when gentle fade-out is disabled."
+    },
+    "sleepTimerExtend5m": "+5 min",
+    "@sleepTimerExtend5m": {
+        "description": "Button to add 5 minutes to the active sleep timer."
+    },
+    "sleepTimerExtend10m": "+10 min",
+    "@sleepTimerExtend10m": {
+        "description": "Button to add 10 minutes to the active sleep timer."
+    },
+    "sleepTimerCancelTimer": "Cancel Timer",
+    "@sleepTimerCancelTimer": {
+        "description": "Button to cancel an active sleep timer."
+    },
+    "sleepTimerCancelNote": "Playback volume returns to normal when cancelled.",
+    "@sleepTimerCancelNote": {
+        "description": "Footer note in the active sleep timer sheet."
+    },
+    "seekForward15Seconds": "Seek forward 15 seconds",
+    "@seekForward15Seconds": {
+        "description": "Accessibility label for the 15-second forward seek button."
+    },
+    "seekBackward15Seconds": "Seek backward 15 seconds",
+    "@seekBackward15Seconds": {
+        "description": "Accessibility label for the 15-second backward seek button."
+    },
     "ratingValue": "Rating: {rating}/5.0",
     "@ratingValue": {
         "description": "Displays the selected pair chat rating out of 5.0.",

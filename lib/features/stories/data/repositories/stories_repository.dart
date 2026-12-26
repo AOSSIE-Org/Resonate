@@ -766,7 +766,9 @@ class StoriesRepository {
     final source = io.File(filePath);
     final length = await source.exists() ? await source.length() : 0;
     if (length > maxUploadBytes) {
-      log("Refusing to upload $what: $length exceeds the $maxUploadBytes limit");
+      log(
+        "Refusing to upload $what: $length exceeds the $maxUploadBytes limit",
+      );
       throw StoriesFailure.tooLarge(what, length, maxUploadBytes);
     }
 

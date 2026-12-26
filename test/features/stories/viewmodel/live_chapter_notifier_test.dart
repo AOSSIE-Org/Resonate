@@ -51,11 +51,11 @@ void main() {
   tearDown(() => attendeeEvents.close());
 
   Future<dynamic> install() => installTestRootContainer(
-        authState: AuthState.authenticated(fakeAuthUser(uid: 'me')),
-        tables: tables,
-        realtime: realtime,
-        functions: functions,
-      );
+    authState: AuthState.authenticated(fakeAuthUser(uid: 'me')),
+    tables: tables,
+    realtime: realtime,
+    functions: functions,
+  );
 
   test('turnOnMic / turnOffMic flip the mic flag', () async {
     final container = await install();
@@ -76,55 +76,73 @@ void main() {
     expect(container.read(liveChapterProvider.notifier).isAdmin, isFalse);
   });
 
-  test('startLiveChapter creates docs, connects and stores the model',
-      () async {
-    when(tables.createRow(
-      databaseId: anyNamed('databaseId'),
-      tableId: anyNamed('tableId'),
-      rowId: anyNamed('rowId'),
-      data: anyNamed('data'),
-    )).thenAnswer((_) async => buildRow(id: 'x', data: const {}));
-    when(functions.createExecution(
-      functionId: createLiveChapterRoomFunctionId,
-      body: anyNamed('body'),
-    )).thenAnswer((_) async => _execution(
+  test(
+    'startLiveChapter creates docs, connects and stores the model',
+    () async {
+      when(
+        tables.createRow(
+          databaseId: anyNamed('databaseId'),
+          tableId: anyNamed('tableId'),
+          rowId: anyNamed('rowId'),
+          data: anyNamed('data'),
+        ),
+      ).thenAnswer((_) async => buildRow(id: 'x', data: const {}));
+      when(
+        functions.createExecution(
+          functionId: createLiveChapterRoomFunctionId,
+          body: anyNamed('body'),
+        ),
+      ).thenAnswer(
+        (_) async => _execution(
           '{"livekit_socket_url":"wss://example.com","access_token":"tok"}',
-        ));
+        ),
+      );
 
-    final container = await install();
+      final container = await install();
 
-    await container.read(liveChapterProvider.notifier).startLiveChapter(
-          roomId: 'room-1',
-          chapterTitle: 'My Live Chapter',
-          chapterDescription: 'desc',
-          storyId: 'story-1',
-          storyName: 'My Story',
-        );
+      await container
+          .read(liveChapterProvider.notifier)
+          .startLiveChapter(
+            roomId: 'room-1',
+            chapterTitle: 'My Live Chapter',
+            chapterDescription: 'desc',
+            storyId: 'story-1',
+            storyName: 'My Story',
+          );
 
-    final state = container.read(liveChapterProvider);
-    expect(state.model, isNotNull);
-    expect(state.model!.chapterTitle, 'My Live Chapter');
-    // The author is admin of their own live chapter.
-    expect(container.read(liveChapterProvider.notifier).isAdmin, isTrue);
-  });
+      final state = container.read(liveChapterProvider);
+      expect(state.model, isNotNull);
+      expect(state.model!.chapterTitle, 'My Live Chapter');
+      // The author is admin of their own live chapter.
+      expect(container.read(liveChapterProvider.notifier).isAdmin, isTrue);
+    },
+  );
 
   test('joinLiveChapter adds the current user to the attendees', () async {
-    when(tables.updateRow(
-      databaseId: anyNamed('databaseId'),
-      tableId: anyNamed('tableId'),
-      rowId: anyNamed('rowId'),
-      data: anyNamed('data'),
-    )).thenAnswer((_) async => buildRow(id: 'room-1', data: const {}));
-    when(functions.createExecution(
-      functionId: joinRoomServiceId,
-      body: anyNamed('body'),
-    )).thenAnswer((_) async => _execution(
-          '{"livekit_socket_url":"wss://example.com","access_token":"jtok"}',
-        ));
+    when(
+      tables.updateRow(
+        databaseId: anyNamed('databaseId'),
+        tableId: anyNamed('tableId'),
+        rowId: anyNamed('rowId'),
+        data: anyNamed('data'),
+      ),
+    ).thenAnswer((_) async => buildRow(id: 'room-1', data: const {}));
+    when(
+      functions.createExecution(
+        functionId: joinRoomServiceId,
+        body: anyNamed('body'),
+      ),
+    ).thenAnswer(
+      (_) async => _execution(
+        '{"livekit_socket_url":"wss://example.com","access_token":"jtok"}',
+      ),
+    );
 
     final container = await install();
 
-    await container.read(liveChapterProvider.notifier).joinLiveChapter(
+    await container
+        .read(liveChapterProvider.notifier)
+        .joinLiveChapter(
           'room-1',
           fakeLiveChapterModel(
             authorUid: 'author-9',
@@ -143,27 +161,35 @@ void main() {
   Future<(ProviderContainer, RecordedChapterStore)> endedChapter(
     Future<String> transcription,
   ) async {
-    final recordings =
-        Directory.systemTemp.createTempSync('resonate_recordings');
+    final recordings = Directory.systemTemp.createTempSync(
+      'resonate_recordings',
+    );
     addTearDown(() {
       if (recordings.existsSync()) recordings.deleteSync(recursive: true);
     });
-    File('${recordings.path}/room-1.wav')
-        .writeAsBytesSync(wavBytes(seconds: 3));
+    File(
+      '${recordings.path}/room-1.wav',
+    ).writeAsBytesSync(wavBytes(seconds: 3));
     final store = RecordedChapterStore(directory: () async => recordings);
 
-    when(tables.createRow(
-      databaseId: anyNamed('databaseId'),
-      tableId: anyNamed('tableId'),
-      rowId: anyNamed('rowId'),
-      data: anyNamed('data'),
-    )).thenAnswer((_) async => buildRow(id: 'x', data: const {}));
-    when(functions.createExecution(
-      functionId: createLiveChapterRoomFunctionId,
-      body: anyNamed('body'),
-    )).thenAnswer((_) async => _execution(
-          '{"livekit_socket_url":"wss://example.com","access_token":"tok"}',
-        ));
+    when(
+      tables.createRow(
+        databaseId: anyNamed('databaseId'),
+        tableId: anyNamed('tableId'),
+        rowId: anyNamed('rowId'),
+        data: anyNamed('data'),
+      ),
+    ).thenAnswer((_) async => buildRow(id: 'x', data: const {}));
+    when(
+      functions.createExecution(
+        functionId: createLiveChapterRoomFunctionId,
+        body: anyNamed('body'),
+      ),
+    ).thenAnswer(
+      (_) async => _execution(
+        '{"livekit_socket_url":"wss://example.com","access_token":"tok"}',
+      ),
+    );
 
     final container = await installTestRootContainer(
       authState: AuthState.authenticated(fakeAuthUser(uid: 'me')),
@@ -178,7 +204,9 @@ void main() {
       ],
     );
 
-    await container.read(liveChapterProvider.notifier).startLiveChapter(
+    await container
+        .read(liveChapterProvider.notifier)
+        .startLiveChapter(
           roomId: 'room-1',
           chapterTitle: 'My Live Chapter',
           chapterDescription: 'desc',
@@ -191,35 +219,40 @@ void main() {
 
   // Transcription takes about as long as the recording, so the author must be
   // out of the room before it starts rather than after it finishes.
-  test('endLiveChapter returns while the transcript is still being made',
-      () async {
-    final stuck = Completer<String>();
-    addTearDown(() => stuck.complete(''));
-    final (container, _) = await endedChapter(stuck.future);
+  test(
+    'endLiveChapter returns while the transcript is still being made',
+    () async {
+      final stuck = Completer<String>();
+      addTearDown(() => stuck.complete(''));
+      final (container, _) = await endedChapter(stuck.future);
 
-    expect(container.read(liveChapterProvider).transcript.isLoading, isTrue);
-    expect(container.read(liveKitControllerProvider).isConnected, isFalse);
-    expect(container.read(liveKitControllerProvider).isRecording, isFalse);
-  });
+      expect(container.read(liveChapterProvider).transcript.isLoading, isTrue);
+      expect(container.read(liveKitControllerProvider).isConnected, isFalse);
+      expect(container.read(liveKitControllerProvider).isRecording, isFalse);
+    },
+  );
 
-  test('the transcript lands in state and in the archive once it is ready',
-      () async {
-    final (container, store) =
-        await endedChapter(Future.value('[00:01.000]hello'));
-    await _settledTranscript(container);
+  test(
+    'the transcript lands in state and in the archive once it is ready',
+    () async {
+      final (container, store) = await endedChapter(
+        Future.value('[00:01.000]hello'),
+      );
+      await _settledTranscript(container);
 
-    expect(
-      container.read(liveChapterProvider).transcript.value,
-      '[00:01.000]hello',
-    );
-    final archived = (await store.readIndex()).single;
-    expect(archived.id, 'room-1');
-    expect(archived.title, 'My Live Chapter');
-    expect(archived.description, 'desc');
-    expect(archived.transcript, '[00:01.000]hello');
-    expect(archived.durationMs, 3000);
-    expect(archived.recordedAt.isUtc, isTrue);
-  });
+      expect(
+        container.read(liveChapterProvider).transcript.value,
+        '[00:01.000]hello',
+      );
+      final archived = (await store.readIndex()).single;
+      expect(archived.id, 'room-1');
+      expect(archived.title, 'My Live Chapter');
+      expect(archived.description, 'desc');
+      expect(archived.transcript, '[00:01.000]hello');
+      expect(archived.durationMs, 3000);
+      expect(archived.recordedAt.isUtc, isTrue);
+    },
+  );
 }
 
 Future<void> _settledTranscript(ProviderContainer container) async {
