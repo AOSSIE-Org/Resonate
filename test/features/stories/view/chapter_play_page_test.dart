@@ -8,7 +8,6 @@ import 'package:resonate/features/stories/viewmodel/chapter_player_notifier.dart
 
 import 'stories_test_helpers.dart';
 
-
 class _StubChapterPlayer extends ChapterPlayer {
   _StubChapterPlayer(this._state);
 
@@ -16,6 +15,8 @@ class _StubChapterPlayer extends ChapterPlayer {
 
   ({String audioUrl, String lyrics, Duration duration})? initializedWith;
   int toggleCount = 0;
+  int skipBackwardCount = 0;
+  int skipForwardCount = 0;
   final List<Duration> seeks = [];
   final List<double> sliderChanges = [];
 
@@ -39,6 +40,12 @@ class _StubChapterPlayer extends ChapterPlayer {
 
   @override
   void togglePlayPause() => toggleCount++;
+
+  @override
+  void skipBackward() => skipBackwardCount++;
+
+  @override
+  void skipForward() => skipForwardCount++;
 
   @override
   void seek(Duration position) => seeks.add(position);
@@ -200,6 +207,88 @@ void main() {
       final slider = tester.widget<Slider>(find.byType(Slider));
       expect(slider.value, slider.max);
     });
+
+    testStoryWidget(
+      'renders skip backward and forward controls centered around play',
+      (tester) async {
+        await pumpPlayPage(tester);
+
+        final backFinder = find.byTooltip('Skip backward 10 seconds');
+        final forwardFinder = find.byTooltip('Skip forward 10 seconds');
+        final playFinder = find.byIcon(Icons.play_arrow).first;
+
+        expect(backFinder, findsOneWidget);
+        expect(forwardFinder, findsOneWidget);
+        expect(find.byIcon(Icons.replay_10), findsOneWidget);
+        expect(find.byIcon(Icons.forward_10), findsOneWidget);
+
+        final backX = tester.getCenter(backFinder).dx;
+        final playX = tester.getCenter(playFinder).dx;
+        final forwardX = tester.getCenter(forwardFinder).dx;
+        expect(backX, lessThan(playX));
+        expect(playX, lessThan(forwardX));
+      },
+    );
+
+    testStoryWidget(
+      'tapping skip backward and skip forward invokes notifier methods',
+      (tester) async {
+        await pumpPlayPage(tester);
+
+        await tester.tap(find.byIcon(Icons.replay_10));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.forward_10));
+        await tester.pumpAndSettle();
+
+        expect(player.skipBackwardCount, 1);
+        expect(player.skipForwardCount, 1);
+      },
+    );
+
+    testStoryWidget(
+      'hides and disables expanded skip controls when header is collapsed',
+      (tester) async {
+        await pumpPlayPage(
+          tester,
+          chapter: buildChapter(
+            description: List.filled(
+              25,
+              'Chapter description line.',
+            ).join('\n'),
+          ),
+        );
+
+        await tester.drag(find.byType(CustomScrollView), const Offset(0, -350));
+        await tester.pumpAndSettle();
+
+        final backButton = tester.widget<IconButton>(
+          find.ancestor(
+            of: find.byIcon(Icons.replay_10),
+            matching: find.byType(IconButton),
+          ),
+        );
+        final forwardButton = tester.widget<IconButton>(
+          find.ancestor(
+            of: find.byIcon(Icons.forward_10),
+            matching: find.byType(IconButton),
+          ),
+        );
+        expect(backButton.onPressed, isNull);
+        expect(forwardButton.onPressed, isNull);
+
+        await tester.tap(find.byIcon(Icons.replay_10), warnIfMissed: false);
+        await tester.tap(find.byIcon(Icons.forward_10), warnIfMissed: false);
+        await tester.pumpAndSettle();
+
+        expect(player.skipBackwardCount, 0);
+        expect(player.skipForwardCount, 0);
+
+        // Collapsed play/pause button remains active.
+        await tester.tap(find.byIcon(Icons.play_arrow).last);
+        await tester.pumpAndSettle();
+        expect(player.toggleCount, 1);
+      },
+    );
 
     testStoryWidget('survive a chapter with no stored duration', (
       tester,

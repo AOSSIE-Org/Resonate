@@ -3400,6 +3400,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Decline'**
   String get eulaDecline;
+
+  /// Displays the selected pair chat rating out of 5.0.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating: {rating}/5.0'**
+  String ratingValue(String rating);
+
+  /// Tooltip and accessibility label for the button that rewinds chapter playback by 10 seconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip backward 10 seconds'**
+  String get skipBackward10Seconds;
+
+  /// Tooltip and accessibility label for the button that advances chapter playback by 10 seconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip forward 10 seconds'**
+  String get skipForward10Seconds;
 }
 
 class _AppLocalizationsDelegate
