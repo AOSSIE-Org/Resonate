@@ -283,4 +283,72 @@ void main() {
     sub.close();
     container.dispose();
   });
+
+  testWidgets('restarting timer during fade-out restores original volume', (
+    tester,
+  ) async {
+    audio._volume = 0.9;
+    final container = makeContainer();
+    final sub = container.listen(sleepTimerProvider('c1'), (_, _) {});
+    addTearDown(() {
+      sub.close();
+      container.dispose();
+    });
+
+    final notifier = container.read(sleepTimerProvider('c1').notifier)
+      ..nowProvider = tester.binding.clock.now;
+    await notifier.start(
+      mode: SleepTimerMode.custom,
+      customDuration: const Duration(seconds: 30),
+      endOfChapter: false,
+    );
+
+    await tester.pump(const Duration(seconds: 15));
+    expect(sub.read().isFading, isTrue);
+    expect(audio.currentVolume, lessThan(0.5));
+
+    await notifier.start(
+      mode: SleepTimerMode.preset,
+      presetMinutes: 5,
+      endOfChapter: false,
+    );
+
+    expect(sub.read().isFading, isFalse);
+    expect(audio.currentVolume, 0.9);
+
+    await notifier.cancel();
+    expect(audio.currentVolume, 0.9);
+  });
+
+  testWidgets(
+    'endOfChapter with under 60s remaining fades over the actual remaining time',
+    (tester) async {
+      audio._volume = 1.0;
+      currentPos = const Duration(minutes: 9, seconds: 35);
+      chapterDur = const Duration(minutes: 10);
+
+      final container = makeContainer();
+      final sub = container.listen(sleepTimerProvider('c1'), (_, _) {});
+      addTearDown(() {
+        sub.close();
+        container.dispose();
+      });
+
+      final notifier = container.read(sleepTimerProvider('c1').notifier);
+      await notifier.start(
+        mode: SleepTimerMode.endOfChapter,
+        endOfChapter: true,
+      );
+
+      expect(sub.read().isFading, isTrue);
+      expect(sub.read().remaining, const Duration(seconds: 25));
+
+      await tester.pump(const Duration(seconds: 25));
+      expect(audio.pauseCount, 1);
+      expect(audio.volumeHistory, contains(0.0));
+      expect(audio.currentVolume, 1.0);
+      expect(sub.read().isActive, isFalse);
+      expect(sub.read().isFading, isFalse);
+    },
+  );
 }

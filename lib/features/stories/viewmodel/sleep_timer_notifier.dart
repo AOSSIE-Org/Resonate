@@ -60,7 +60,7 @@ class SleepTimer extends _$SleepTimer {
         if (remaining != state.remaining) {
           state = state.copyWith(remaining: remaining);
           if (remaining <= _kFadeWindow && state.gentleFadeOut) {
-            unawaited(_startFadeOut());
+            unawaited(_startFadeOut(remaining));
           } else if (remaining <= Duration.zero && !state.gentleFadeOut) {
             unawaited(_pauseAndComplete());
           }
@@ -108,7 +108,12 @@ class SleepTimer extends _$SleepTimer {
   }) async {
     if (_isDisposed) return;
 
-    _cancelTimers();
+    if (state.isFading) {
+      _cancelTimers();
+      await _restoreVolume();
+    } else {
+      _cancelTimers();
+    }
 
     Duration initialRemaining;
     if (mode == SleepTimerMode.endOfChapter) {
@@ -147,7 +152,7 @@ class SleepTimer extends _$SleepTimer {
     }
 
     if (gentleFadeOut && initialRemaining <= _kFadeWindow) {
-      unawaited(_startFadeOut());
+      unawaited(_startFadeOut(initialRemaining));
     }
 
     if (!endOfChapter) {
@@ -203,11 +208,7 @@ class SleepTimer extends _$SleepTimer {
       if (newRemaining <= Duration.zero) {
         timer.cancel();
         state = state.copyWith(remaining: Duration.zero);
-        if (state.gentleFadeOut) {
-          if (!state.isFading) {
-            unawaited(_startFadeOut());
-          }
-        } else {
+        if (!state.isFading) {
           unawaited(_pauseAndComplete());
         }
       } else {
@@ -215,7 +216,7 @@ class SleepTimer extends _$SleepTimer {
         if (state.gentleFadeOut &&
             newRemaining <= _kFadeWindow &&
             !state.isFading) {
-          unawaited(_startFadeOut());
+          unawaited(_startFadeOut(newRemaining));
         }
       }
     });
@@ -233,8 +234,16 @@ class SleepTimer extends _$SleepTimer {
     }
   }
 
-  Future<void> _startFadeOut() async {
+  Future<void> _startFadeOut([Duration fadeDuration = _kFadeWindow]) async {
     if (_isDisposed || _fadeTimer != null || state.isFading) return;
+
+    final effectiveFade = fadeDuration < _kFadeWindow
+        ? fadeDuration
+        : _kFadeWindow;
+    if (effectiveFade <= Duration.zero) {
+      await _pauseAndComplete();
+      return;
+    }
 
     state = state.copyWith(isFading: true);
 
@@ -247,7 +256,7 @@ class SleepTimer extends _$SleepTimer {
 
       _originalVolume = audio.currentVolume;
 
-      final steps = (_kFadeWindow.inMilliseconds / _kFadeTick.inMilliseconds)
+      final steps = (effectiveFade.inMilliseconds / _kFadeTick.inMilliseconds)
           .ceil();
       var currentStep = 0;
 
