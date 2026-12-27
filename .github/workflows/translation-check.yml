@@ -137,10 +137,10 @@ jobs:
       - name: Build PR comment body
         id: comment
         shell: bash
+        env:
+          UNTRANS: ${{ steps.txt.outputs.list }}
+          HANDLES_FRIENDLY: ${{ steps.mapping.outputs.handles_friendly }}
         run: |
-          UNTRANS="${{ steps.txt.outputs.list }}"
-          HANDLES_FRIENDLY="${{ steps.mapping.outputs.handles_friendly }}"
-
           {
             echo 'body<<COMMENT_EOF'
             echo '🔔 **Translation Check Notice**'
