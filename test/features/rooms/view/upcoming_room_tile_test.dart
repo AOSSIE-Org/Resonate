@@ -309,7 +309,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final expected = scheduled.dateToLocalFormatted(const Locale('en'));
+      final expected = scheduled.dateToLocalFormatted();
       expect(find.text(expected), findsOneWidget);
     });
 

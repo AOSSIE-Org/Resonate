@@ -5,28 +5,27 @@ import 'package:resonate/utils/extensions/datetime_extension.dart';
 
 void main() {
   group('dateToLocalFormatted', () {
-    const en = Locale('en');
     // intl separates the time from AM/PM with a narrow no-break space.
     const nnbsp = '\u202F';
 
     test('joins the date and a 12-hour time', () {
       expect(
-        DateTime(2026, 1, 5, 9, 7).dateToLocalFormatted(en),
+        DateTime(2026, 1, 5, 9, 7).dateToLocalFormatted(),
         '1/5/2026 9:07${nnbsp}AM',
       );
       expect(
-        DateTime(2026, 11, 23, 15, 45).dateToLocalFormatted(en),
+        DateTime(2026, 11, 23, 15, 45).dateToLocalFormatted(),
         '11/23/2026 3:45${nnbsp}PM',
       );
     });
 
     test('shows midnight and noon as 12, not 0', () {
       expect(
-        DateTime(2026, 1, 5).dateToLocalFormatted(en),
+        DateTime(2026, 1, 5).dateToLocalFormatted(),
         '1/5/2026 12:00${nnbsp}AM',
       );
       expect(
-        DateTime(2026, 1, 5, 12).dateToLocalFormatted(en),
+        DateTime(2026, 1, 5, 12).dateToLocalFormatted(),
         '1/5/2026 12:00${nnbsp}PM',
       );
     });
@@ -34,7 +33,7 @@ void main() {
     test('converts a UTC value to local time first', () {
       final local = DateTime(2026, 1, 5, 9, 7);
 
-      expect(local.toUtc().dateToLocalFormatted(en), '1/5/2026 9:07${nnbsp}AM');
+      expect(local.toUtc().dateToLocalFormatted(), '1/5/2026 9:07${nnbsp}AM');
     });
   });
 
@@ -89,11 +88,34 @@ void main() {
       expect(weekAgo.formatDateTime(context), startsWith('${weekAgo.year}-'));
     });
 
-    testWidgets('shows older values as year-month-day', (tester) async {
+    testWidgets('shows older values as YYYY-MM-DD', (tester) async {
       final context = await pumpContext(tester);
 
       expect(DateTime(2020, 11, 23).formatDateTime(context), '2020-11-23');
     });
+
+    testWidgets('zero-pads single-digit months and days', (tester) async {
+      final context = await pumpContext(tester);
+
+      expect(DateTime(2020, 1, 5).formatDateTime(context), '2020-01-05');
+      expect(DateTime(2020, 1, 15).formatDateTime(context), '2020-01-15');
+      expect(DateTime(2020, 12, 5).formatDateTime(context), '2020-12-05');
+    });
+
+    for (final (name, ahead) in const [
+      ('5 minutes', Duration(minutes: 5)),
+      ('3 hours', Duration(hours: 3)),
+      ('30 days', Duration(days: 30)),
+    ]) {
+      testWidgets('$name in the future reads "0 minutes ago"', (tester) async {
+        final context = await pumpContext(tester);
+
+        expect(
+          DateTime.now().add(ahead).formatDateTime(context),
+          '0 minutes ago',
+        );
+      });
+    }
 
     testWidgets('uses the locale of the given context', (tester) async {
       final context = await pumpContext(tester, locale: const Locale('hi'));

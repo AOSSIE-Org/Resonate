@@ -80,9 +80,7 @@ class UpcomingListTile extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                appwriteUpcomingRoom.scheduledDateTime.dateToLocalFormatted(
-                  const Locale('en'),
-                ),
+                appwriteUpcomingRoom.scheduledDateTime.dateToLocalFormatted(),
                 style: TextStyle(
                   fontWeight: FontWeight.w400,
                   fontSize: UiSizes.size_15,
