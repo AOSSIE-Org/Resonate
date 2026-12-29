@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:resonate/features/auth/model/auth_failure.dart';
 import 'package:resonate/features/auth/viewmodel/reset_password_notifier.dart';
 import 'package:resonate/l10n/app_localizations.dart';
 import 'package:resonate/routes/route_paths.dart';
+import 'package:resonate/utils/dev_log.dart';
 import 'package:resonate/utils/enums/log_type.dart';
 import 'package:resonate/utils/ui_sizes.dart';
 import 'package:resonate/shared/widgets/snackbar.dart';
@@ -49,8 +51,22 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
           }
         },
         error: (e, _) {
-          customSnackbar(l10n.error, e.toString(), LogType.error);
-          SemanticsService.sendAnnouncement(View.of(context),e.toString(), TextDirection.ltr);
+          log('reset password failed: $e');
+          final (title, message) = switch (e) {
+            final AuthFailure failure => switch (failure) {
+                AuthFailurePasswordTooShort() => (
+                  l10n.tryAgain,
+                  l10n.passwordShort,
+                ),
+                AuthFailureNetwork() => (l10n.tryAgain, l10n.connectionError),
+                AuthFailureInvalidCredentials() ||
+                AuthFailureUserAlreadyExists() ||
+                AuthFailureUnknown() => (l10n.oops, l10n.somethingWentWrong),
+              },
+            _ => (l10n.oops, l10n.somethingWentWrong),
+          };
+          customSnackbar(title, message, LogType.error);
+          SemanticsService.sendAnnouncement(View.of(context), message, TextDirection.ltr);
         },
       );
     });

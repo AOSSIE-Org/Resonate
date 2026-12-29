@@ -7,6 +7,7 @@ import 'package:resonate/features/stories/view/pages/create_chapter_page.dart';
 import 'package:resonate/features/stories/view/story_format.dart';
 import 'package:resonate/features/stories/viewmodel/create_story_notifier.dart';
 import 'package:resonate/l10n/app_localizations.dart';
+import 'package:resonate/utils/dev_log.dart';
 import 'package:resonate/utils/enums/log_type.dart';
 import 'package:resonate/utils/ui_sizes.dart';
 import 'package:resonate/shared/widgets/snackbar.dart';
@@ -45,6 +46,7 @@ class _AddChapterPageState extends ConsumerState<AddChapterPage> {
       navigator.pop();
       navigator.pop();
     } catch (e) {
+      log('Adding chapters failed: $e');
       customSnackbar(
         l10n.error,
         storiesFailureMessage(e, l10n),

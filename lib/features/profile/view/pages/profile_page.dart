@@ -406,12 +406,16 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             );
           } catch (e) {
             log(e.toString());
-            customSnackbar(l10n.error, e.toString(), LogType.error);
+            customSnackbar(
+              l10n.error,
+              l10n.failedToSendFriendRequest(widget.creator?.name ?? l10n.user),
+              LogType.error,
+            );
             return;
           }
           customSnackbar(
             l10n.friendRequestSent,
-            l10n.friendRequestSentTo(widget.creator!.name!),
+            l10n.friendRequestSentTo(widget.creator?.name ?? l10n.user),
             LogType.success,
           );
         } else {
@@ -421,23 +425,42 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               await friendsNotifier.acceptFriendRequest(friendModel);
             } catch (e) {
               log(e.toString());
-              customSnackbar(l10n.error, e.toString(), LogType.error);
+              customSnackbar(
+                l10n.error,
+                l10n.failedToAcceptFriendRequest(widget.creator?.name ?? l10n.user),
+                LogType.error,
+              );
               return;
             }
             customSnackbar(
               l10n.friendRequestAccepted,
-              l10n.friendRequestAcceptedTo(widget.creator!.name!),
+              l10n.friendRequestAcceptedTo(widget.creator?.name ?? l10n.user),
               LogType.success,
             );
           } else {
+            final isOutgoingRequest =
+                friendModel.requestStatus == FriendRequestStatus.sent;
+            final name = widget.creator?.name ?? l10n.user;
             try {
               await friendsNotifier.removeFriend(friendModel);
             } catch (e) {
               log(e.toString());
+              customSnackbar(
+                l10n.error,
+                isOutgoingRequest
+                    ? l10n.failedToCancelFriendRequest(name)
+                    : l10n.failedToRemoveFriend(name),
+                LogType.error,
+              );
+              return;
             }
             customSnackbar(
-              l10n.friendRequestCancelled,
-              l10n.friendRequestCancelledTo(widget.creator!.name!),
+              isOutgoingRequest
+                  ? l10n.friendRequestCancelled
+                  : l10n.friendRemoved,
+              isOutgoingRequest
+                  ? l10n.friendRequestCancelledTo(name)
+                  : l10n.friendRemovedFromList(name),
               LogType.info,
             );
           }

@@ -137,6 +137,7 @@ class _VerifyChapterDetailsPageState
       ref.read(tabViewProvider.notifier).setIndex(1);
       router.go(RoutePaths.tabview);
     } catch (e) {
+      log('verifyChapterDetails: saving the chapter failed: $e');
       if (mounted) setState(() => _isCreating = false);
       customSnackbar(
         l10n.error,

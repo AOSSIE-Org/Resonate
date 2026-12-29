@@ -9,6 +9,7 @@ import 'package:resonate/features/auth/view/string_validators.dart';
 import 'package:resonate/features/auth/viewmodel/login_form_notifier.dart';
 import 'package:resonate/l10n/app_localizations.dart';
 import 'package:resonate/routes/route_paths.dart';
+import 'package:resonate/utils/dev_log.dart';
 import 'package:resonate/utils/enums/log_type.dart';
 import 'package:resonate/utils/ui_sizes.dart';
 import 'package:resonate/shared/widgets/snackbar.dart';
@@ -186,18 +187,22 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   }
 
   void _showAuthError(BuildContext context, Object error, AppLocalizations l10n) {
+    log('login failed: $error');
+
     final (title, message) = switch (error) {
-      AuthFailureInvalidCredentials() => (
-          l10n.tryAgain,
-          l10n.incorrectEmailOrPassword,
-        ),
-      AuthFailurePasswordTooShort() => (l10n.tryAgain, l10n.passwordShort),
-      // Carries what the server said; toString() would print the class name.
-      AuthFailureUnknown(:final message) => (l10n.oops, message),
-      AuthFailure() => (l10n.oops, error.toString()),
-      _ => (l10n.oops, error.toString()),
+      final AuthFailure failure => switch (failure) {
+          AuthFailureInvalidCredentials() => (
+            l10n.tryAgain,
+            l10n.incorrectEmailOrPassword,
+          ),
+          AuthFailurePasswordTooShort() => (l10n.tryAgain, l10n.passwordShort),
+          AuthFailureNetwork() => (l10n.tryAgain, l10n.connectionError),
+          AuthFailureUserAlreadyExists() ||
+          AuthFailureUnknown() => (l10n.oops, l10n.somethingWentWrong),
+        },
+      _ => (l10n.oops, l10n.somethingWentWrong),
     };
     customSnackbar(title, message, LogType.error);
-    SemanticsService.sendAnnouncement(View.of(context),message, TextDirection.ltr);
+    SemanticsService.sendAnnouncement(View.of(context), message, TextDirection.ltr);
   }
 }

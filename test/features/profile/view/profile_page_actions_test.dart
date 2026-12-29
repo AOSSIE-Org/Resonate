@@ -13,8 +13,10 @@ import 'package:resonate/features/profile/data/repositories/profile_repository.d
 import 'package:resonate/features/profile/view/pages/profile_page.dart';
 import 'package:resonate/features/stories/data/repositories/stories_repository.dart';
 import 'package:resonate/l10n/app_localizations.dart';
+import 'package:resonate/l10n/app_localizations_en.dart';
 import 'package:resonate/routes/route_paths.dart';
 import 'package:resonate/shared/model/resonate_user.dart';
+import 'package:resonate/shared/widgets/snackbar.dart';
 import 'package:resonate/utils/ui_sizes.dart';
 
 import '../../../helpers/test_root_container.dart';
@@ -57,6 +59,8 @@ void main() {
     bool emailVerified = true,
     List<FollowerUserModel> followers = const [],
     FriendsState friendsState = const FriendsState(),
+    Future<void> Function()? removeFuture,
+    bool rootOverlay = false,
   }) async {
     repo.followers = followers;
     tester.view.physicalSize = const Size(1600, 2600);
@@ -77,7 +81,10 @@ void main() {
         profileRepositoryProvider.overrideWithValue(repo),
         storiesRepositoryProvider.overrideWithValue(FakeStoriesRepository()),
         friendsProvider.overrideWith(
-          () => FakeFriendsNotifier(buildState: friendsState),
+          () => FakeFriendsNotifier(
+            buildState: friendsState,
+            removeFuture: removeFuture,
+          ),
         ),
         ...activityStatusOverrides(),
         ...achievementOverrides(),
@@ -108,7 +115,7 @@ void main() {
                   return child!;
                 },
               )
-            : profileTestApp(page),
+            : profileTestApp(page, rootOverlay: rootOverlay),
       ),
     );
     await tester.pumpAndSettle();
@@ -357,6 +364,145 @@ void main() {
       });
 
       expect(find.text('Friends'), findsOneWidget);
+    });
+
+    testWidgets(
+      'failing to cancel an outgoing request shows cancel failure copy',
+      (tester) async {
+        final l10n = AppLocalizationsEn();
+        await mockNetworkImagesFor(() async {
+          await pumpProfile(
+            tester,
+            creator: creator,
+            rootOverlay: true,
+            friendsState: FriendsState(
+              friends: [
+                fakeFriendsModel(
+                  senderId: 'me',
+                  recieverId: 'creator-1',
+                  requestStatus: FriendRequestStatus.sent,
+                  docId: 'friendship-1',
+                ),
+              ],
+            ),
+            removeFuture: () async => throw StateError('boom'),
+          );
+
+          await tester.tap(find.text('Requested'));
+          await tester.pumpAndSettle();
+        });
+
+        expect(
+          find.text(l10n.failedToCancelFriendRequest('Creator')),
+          findsOneWidget,
+        );
+        expect(find.text(l10n.failedToRemoveFriend('Creator')), findsNothing);
+        dismissCustomSnackbar();
+        await tester.pump();
+      },
+    );
+
+    testWidgets('failing to remove a friend shows remove failure copy', (
+      tester,
+    ) async {
+      final l10n = AppLocalizationsEn();
+      await mockNetworkImagesFor(() async {
+        await pumpProfile(
+          tester,
+          creator: creator,
+          rootOverlay: true,
+          friendsState: FriendsState(
+            friends: [
+              fakeFriendsModel(
+                senderId: 'me',
+                recieverId: 'creator-1',
+                requestStatus: FriendRequestStatus.accepted,
+                docId: 'friendship-1',
+              ),
+            ],
+          ),
+          removeFuture: () async => throw StateError('boom'),
+        );
+
+        await tester.tap(find.text('Friends'));
+        await tester.pumpAndSettle();
+      });
+
+      expect(find.text(l10n.failedToRemoveFriend('Creator')), findsOneWidget);
+      expect(
+        find.text(l10n.failedToCancelFriendRequest('Creator')),
+        findsNothing,
+      );
+      dismissCustomSnackbar();
+      await tester.pump();
+    });
+
+    testWidgets(
+      'cancelling an outgoing request shows cancelled confirmation copy',
+      (tester) async {
+        final l10n = AppLocalizationsEn();
+        await mockNetworkImagesFor(() async {
+          await pumpProfile(
+            tester,
+            creator: creator,
+            rootOverlay: true,
+            friendsState: FriendsState(
+              friends: [
+                fakeFriendsModel(
+                  senderId: 'me',
+                  recieverId: 'creator-1',
+                  requestStatus: FriendRequestStatus.sent,
+                  docId: 'friendship-1',
+                ),
+              ],
+            ),
+          );
+
+          await tester.tap(find.text('Requested'));
+          await tester.pumpAndSettle();
+        });
+
+        expect(find.text(l10n.friendRequestCancelled), findsOneWidget);
+        expect(
+          find.text(l10n.friendRequestCancelledTo('Creator')),
+          findsOneWidget,
+        );
+        expect(find.text(l10n.friendRemoved), findsNothing);
+        dismissCustomSnackbar();
+        await tester.pump();
+      },
+    );
+
+    testWidgets('removing a friend shows friend removed confirmation copy', (
+      tester,
+    ) async {
+      final l10n = AppLocalizationsEn();
+      await mockNetworkImagesFor(() async {
+        await pumpProfile(
+          tester,
+          creator: creator,
+          rootOverlay: true,
+          friendsState: FriendsState(
+            friends: [
+              fakeFriendsModel(
+                senderId: 'me',
+                recieverId: 'creator-1',
+                requestStatus: FriendRequestStatus.accepted,
+                docId: 'friendship-1',
+              ),
+            ],
+          ),
+        );
+
+        await tester.tap(find.text('Friends'));
+        await tester.pumpAndSettle();
+      });
+
+      expect(find.text(l10n.friendRemoved), findsOneWidget);
+      expect(find.text(l10n.friendRemovedFromList('Creator')), findsOneWidget);
+      expect(find.text(l10n.friendRequestCancelled), findsNothing);
+      dismissCustomSnackbar();
+      await tester.pump();
     });
   });
 
