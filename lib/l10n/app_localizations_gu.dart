@@ -1224,6 +1224,14 @@ class AppLocalizationsGu extends AppLocalizations {
   }
 
   @override
+  String get friendRemoved => 'Friend removed';
+
+  @override
+  String friendRemovedFromList(String username) {
+    return '$username has been removed from your friends.';
+  }
+
+  @override
   String failedToSendFriendRequest(String username) {
     return 'Failed to send friend request to $username';
   }

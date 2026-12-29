@@ -1227,6 +1227,14 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get friendRemoved => 'मित्र हटा दिया गया';
+
+  @override
+  String friendRemovedFromList(String username) {
+    return '$username को आपकी मित्र सूची से हटा दिया गया है।';
+  }
+
+  @override
   String failedToSendFriendRequest(String username) {
     return '$username को मित्रता अनुरोध भेजने में विफल';
   }

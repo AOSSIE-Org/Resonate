@@ -2267,6 +2267,18 @@ abstract class AppLocalizations {
   /// **'Failed to remove {username} from friends.'**
   String failedToRemoveFriend(String username);
 
+  /// Title for the confirmation message after removing a friend.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend removed'**
+  String get friendRemoved;
+
+  /// Confirmation message after removing a specific user from friends.
+  ///
+  /// In en, this message translates to:
+  /// **'{username} has been removed from your friends.'**
+  String friendRemovedFromList(String username);
+
   /// Error message for failed attempt to send friend request to a specific user
   ///
   /// In en, this message translates to:
