@@ -1622,6 +1622,20 @@
             }
         }
     },
+    "friendRemoved": "Friend removed",
+    "@friendRemoved": {
+        "description": "Title for the confirmation message after removing a friend."
+    },
+    "friendRemovedFromList": "{username} has been removed from your friends.",
+    "@friendRemovedFromList": {
+        "description": "Confirmation message after removing a specific user from friends.",
+        "placeholders": {
+            "username": {
+                "type": "String",
+                "example": "john_doe"
+            }
+        }
+    },
     "failedToSendFriendRequest": "Failed to send friend request to {username}",
     "@failedToSendFriendRequest": {
         "description": "Error message for failed attempt to send friend request to a specific user",

@@ -420,6 +420,7 @@ class _StoryPageState extends ConsumerState<StoryPage> {
             Navigator.of(context).pop();
             unawaited(
               deleting.catchError((Object e) {
+                log('Deleting story failed: $e');
                 customSnackbar(
                   l10n.error,
                   storiesFailureMessage(e, l10n),

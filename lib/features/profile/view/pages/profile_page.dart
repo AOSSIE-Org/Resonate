@@ -438,20 +438,29 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               LogType.success,
             );
           } else {
+            final isOutgoingRequest =
+                friendModel.requestStatus == FriendRequestStatus.sent;
+            final name = widget.creator?.name ?? l10n.user;
             try {
               await friendsNotifier.removeFriend(friendModel);
             } catch (e) {
               log(e.toString());
               customSnackbar(
                 l10n.error,
-                l10n.failedToRemoveFriend(widget.creator?.name ?? l10n.user),
+                isOutgoingRequest
+                    ? l10n.failedToCancelFriendRequest(name)
+                    : l10n.failedToRemoveFriend(name),
                 LogType.error,
               );
               return;
             }
             customSnackbar(
-              l10n.friendRequestCancelled,
-              l10n.friendRequestCancelledTo(widget.creator?.name ?? l10n.user),
+              isOutgoingRequest
+                  ? l10n.friendRequestCancelled
+                  : l10n.friendRemoved,
+              isOutgoingRequest
+                  ? l10n.friendRequestCancelledTo(name)
+                  : l10n.friendRemovedFromList(name),
               LogType.info,
             );
           }

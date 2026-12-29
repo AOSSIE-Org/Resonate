@@ -9,6 +9,7 @@ import 'package:resonate/features/auth/model/auth_state.dart';
 import 'package:resonate/features/profile/data/repositories/profile_repository.dart';
 import 'package:resonate/features/stories/data/repositories/stories_repository.dart';
 import 'package:resonate/l10n/app_localizations.dart';
+import 'package:resonate/routes/app_router.dart';
 import 'package:resonate/utils/enums/activity_status.dart';
 import 'package:resonate/utils/ui_sizes.dart';
 
@@ -20,8 +21,10 @@ export '../../helpers/test_root_container.dart' show fakeAuthUser;
 export '../stories/fake_stories_repository.dart';
 export 'fake_profile_repository.dart';
 
-Widget profileTestApp(Widget child) {
+// customSnackbar renders in the root navigator's overlay.
+Widget profileTestApp(Widget child, {bool rootOverlay = false}) {
   return MaterialApp(
+    navigatorKey: rootOverlay ? rootNavigatorKey : null,
     localizationsDelegates: const [
       AppLocalizations.delegate,
       GlobalMaterialLocalizations.delegate,

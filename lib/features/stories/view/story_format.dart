@@ -30,8 +30,8 @@ String storiesFailureMessage(Object error, AppLocalizations l10n) =>
       StoriesFailureDelete() => l10n.failedToDeleteStory,
       StoriesFailureLike() => l10n.failedToLikeStory,
       StoriesFailureUnlike() => l10n.failedToUnlikeStory,
-      StoriesFailureUnknown(:final message) => message,
-      _ => error.toString(),
+      StoriesFailureUnknown() => l10n.somethingWentWrong,
+      _ => l10n.somethingWentWrong,
     };
 
 String formatMegabytes(int bytes) =>

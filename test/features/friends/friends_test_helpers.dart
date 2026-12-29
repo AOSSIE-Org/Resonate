@@ -108,6 +108,7 @@ class FakeFriendsNotifier extends FriendsNotifier {
     this.throwOnBuild = false,
     this.acceptFuture,
     this.declineFuture,
+    this.removeFuture,
   });
 
   final FriendsState buildState;
@@ -115,6 +116,7 @@ class FakeFriendsNotifier extends FriendsNotifier {
   final bool throwOnBuild;
   final Future<void> Function()? acceptFuture;
   final Future<void> Function()? declineFuture;
+  final Future<void> Function()? removeFuture;
 
   final List<FriendsModel> accepted = [];
   final List<FriendsModel> declined = [];
@@ -143,6 +145,7 @@ class FakeFriendsNotifier extends FriendsNotifier {
   @override
   Future<void> removeFriend(FriendsModel friendModel) async {
     removed.add(friendModel);
+    if (removeFuture != null) await removeFuture!();
   }
 
   @override

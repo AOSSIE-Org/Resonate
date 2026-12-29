@@ -1582,6 +1582,20 @@
             }
         }
     },
+    "friendRemoved": "मित्र हटा दिया गया",
+    "@friendRemoved": {
+        "description": "Title for the confirmation message after removing a friend."
+    },
+    "friendRemovedFromList": "{username} को आपकी मित्र सूची से हटा दिया गया है।",
+    "@friendRemovedFromList": {
+        "description": "Confirmation message after removing a specific user from friends.",
+        "placeholders": {
+            "username": {
+                "type": "String",
+                "example": "john_doe"
+            }
+        }
+    },
     "failedToSendFriendRequest": "{username} को मित्रता अनुरोध भेजने में विफल",
     "@failedToSendFriendRequest": {
         "description": "Error message for failed attempt to send friend request to a specific user",

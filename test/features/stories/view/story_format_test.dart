@@ -63,19 +63,21 @@ void main() {
       expect(message, isNot(contains('StoriesFailure')));
     });
 
-    test('an unknown failure passes its message through', () {
+    test('an unknown failure shows generic copy, not the raw message', () {
       final message = storiesFailureMessage(
         const StoriesFailure.unknown('the server said no'),
         l10n,
       );
 
-      expect(message, 'the server said no');
+      expect(message, l10n.somethingWentWrong);
+      expect(message, isNot(contains('the server said no')));
     });
 
-    test('anything else falls back to its own string', () {
+    test('anything else falls back to generic copy, not raw text', () {
       final message = storiesFailureMessage(StateError('boom'), l10n);
 
-      expect(message, contains('boom'));
+      expect(message, l10n.somethingWentWrong);
+      expect(message, isNot(contains('boom')));
     });
   });
 }
