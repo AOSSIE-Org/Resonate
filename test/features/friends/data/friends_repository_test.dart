@@ -266,6 +266,152 @@ void main() {
         throwsA(isA<FriendsFailureNotFound>()),
       );
     });
+
+    test('queries for an existing row in both directions', () async {
+      when(
+        tables.createRow(
+          databaseId: anyNamed('databaseId'),
+          tableId: anyNamed('tableId'),
+          rowId: anyNamed('rowId'),
+          data: anyNamed('data'),
+        ),
+      ).thenAnswer((_) async => friendRow());
+
+      await repo.sendFriendRequest(
+        sender: sender(),
+        recieverId: 'reciever-1',
+        recieverProfileImageUrl: 'https://example.com/r.jpg',
+        recieverUsername: 'reciever',
+        recieverName: 'Reciever',
+        recieverRating: 3.5,
+      );
+
+      verify(
+        tables.listRows(
+          databaseId: databaseId,
+          tableId: friendsTableID,
+          queries: [
+            Query.or([
+              Query.and([
+                Query.equal('senderId', 'sender-1'),
+                Query.equal('recieverId', 'reciever-1'),
+              ]),
+              Query.and([
+                Query.equal('senderId', 'reciever-1'),
+                Query.equal('recieverId', 'sender-1'),
+              ]),
+            ]),
+            Query.limit(1),
+          ],
+        ),
+      ).called(1);
+    });
+
+    test(
+        'returns existing row without creating or notifying when same-direction row exists',
+        () async {
+      final existingRow = Row(
+        $id: 'existing-1',
+        $sequence: '0',
+        $tableId: friendsTableID,
+        $databaseId: databaseId,
+        $createdAt: DateTime.now().toIso8601String(),
+        $updatedAt: DateTime.now().toIso8601String(),
+        $permissions: const [],
+        data: friendJson(
+          docId: 'existing-1',
+          senderId: 'sender-1',
+          recieverId: 'reciever-1',
+          status: 'sent',
+        ),
+      );
+      when(
+        tables.listRows(
+          databaseId: databaseId,
+          tableId: friendsTableID,
+          queries: anyNamed('queries'),
+        ),
+      ).thenAnswer((_) async => RowList(total: 1, rows: [existingRow]));
+
+      final model = await repo.sendFriendRequest(
+        sender: sender(),
+        recieverId: 'reciever-1',
+        recieverProfileImageUrl: 'https://example.com/r.jpg',
+        recieverUsername: 'reciever',
+        recieverName: 'Reciever',
+        recieverRating: 3.5,
+      );
+
+      expect(model.docId, 'existing-1');
+      verifyNever(
+        tables.createRow(
+          databaseId: anyNamed('databaseId'),
+          tableId: anyNamed('tableId'),
+          rowId: anyNamed('rowId'),
+          data: anyNamed('data'),
+        ),
+      );
+      verifyNever(
+        functions.createExecution(
+          functionId: anyNamed('functionId'),
+          body: anyNamed('body'),
+        ),
+      );
+    });
+
+    test(
+        'returns existing row without creating or notifying when reverse-direction row exists',
+        () async {
+      final existingRow = Row(
+        $id: 'existing-reverse',
+        $sequence: '0',
+        $tableId: friendsTableID,
+        $databaseId: databaseId,
+        $createdAt: DateTime.now().toIso8601String(),
+        $updatedAt: DateTime.now().toIso8601String(),
+        $permissions: const [],
+        data: friendJson(
+          docId: 'existing-reverse',
+          senderId: 'reciever-1',
+          recieverId: 'sender-1',
+          status: 'sent',
+        ),
+      );
+      when(
+        tables.listRows(
+          databaseId: databaseId,
+          tableId: friendsTableID,
+          queries: anyNamed('queries'),
+        ),
+      ).thenAnswer((_) async => RowList(total: 1, rows: [existingRow]));
+
+      final model = await repo.sendFriendRequest(
+        sender: sender(),
+        recieverId: 'reciever-1',
+        recieverProfileImageUrl: 'https://example.com/r.jpg',
+        recieverUsername: 'reciever',
+        recieverName: 'Reciever',
+        recieverRating: 3.5,
+      );
+
+      expect(model.docId, 'existing-reverse');
+      expect(model.senderId, 'reciever-1');
+      expect(model.recieverId, 'sender-1');
+      verifyNever(
+        tables.createRow(
+          databaseId: anyNamed('databaseId'),
+          tableId: anyNamed('tableId'),
+          rowId: anyNamed('rowId'),
+          data: anyNamed('data'),
+        ),
+      );
+      verifyNever(
+        functions.createExecution(
+          functionId: anyNamed('functionId'),
+          body: anyNamed('body'),
+        ),
+      );
+    });
   });
 
   group('acceptFriendRequest', () {

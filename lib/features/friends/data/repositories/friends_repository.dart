@@ -106,8 +106,16 @@ class FriendsRepository {
         databaseId: databaseId,
         tableId: friendsTableID,
         queries: [
-          Query.equal('senderId', sender.uid),
-          Query.equal('recieverId', recieverId),
+          Query.or([
+            Query.and([
+              Query.equal('senderId', sender.uid),
+              Query.equal('recieverId', recieverId),
+            ]),
+            Query.and([
+              Query.equal('senderId', recieverId),
+              Query.equal('recieverId', sender.uid),
+            ]),
+          ]),
           Query.limit(1),
         ],
       );
