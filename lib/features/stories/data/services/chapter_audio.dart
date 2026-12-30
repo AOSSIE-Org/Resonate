@@ -11,6 +11,8 @@ class ChapterAudio {
 
   Stream<Duration> get positionChanges => _player.onPositionChanged;
 
+  Stream<Duration> get durationChanges => _player.onDurationChanged;
+
   Stream<bool> get playingChanges =>
       _player.onPlayerStateChanged.map((s) => s == PlayerState.playing);
 

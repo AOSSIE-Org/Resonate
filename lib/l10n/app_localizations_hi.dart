@@ -1902,4 +1902,15 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get eulaDecline => 'Decline';
+
+  @override
+  String ratingValue(String rating) {
+    return 'Rating: $rating/5.0';
+  }
+
+  @override
+  String get skipBackward10Seconds => 'Skip backward 10 seconds';
+
+  @override
+  String get skipForward10Seconds => 'Skip forward 10 seconds';
 }

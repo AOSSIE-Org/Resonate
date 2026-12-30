@@ -49,7 +49,9 @@ void main() {
       expect(find.byIcon(Icons.favorite), findsOneWidget);
     });
 
-    testStoryWidget('tapping toggles to liked and reports true', (tester) async {
+    testStoryWidget('tapping toggles to liked and reports true', (
+      tester,
+    ) async {
       bool? reported;
       await tester.pumpWidget(
         storiesTestApp(
@@ -94,7 +96,9 @@ void main() {
         coverImageUrl: 'http://example.com/cover.png',
         playDuration: 65000, // 1:05
       );
-      await tester.pumpWidget(storiesTestApp(ChapterListTile(chapter: chapter)));
+      await tester.pumpWidget(
+        storiesTestApp(ChapterListTile(chapter: chapter)),
+      );
       await tester.pump();
 
       expect(find.text('My Chapter'), findsOneWidget);
@@ -125,7 +129,9 @@ void main() {
   });
 
   group('FilteredListTile', () {
-    testStoryWidget('story variant shows the title and creator', (tester) async {
+    testStoryWidget('story variant shows the title and creator', (
+      tester,
+    ) async {
       final story = fakeStory(title: 'Story A', creatorName: 'Creator Name');
       await tester.pumpWidget(
         storiesTestApp(FilteredListTile(story: story, isStory: true)),
@@ -231,6 +237,97 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('My Chapter'), findsOneWidget);
       expect(find.byType(Slider), findsOneWidget);
+      expect(find.byIcon(Icons.replay_10), findsOneWidget);
+      expect(find.byIcon(Icons.forward_10), findsOneWidget);
     });
+
+    testStoryWidget('disables expanded skip controls when collapsed', (
+      tester,
+    ) async {
+      final chapter = fakeChapter(
+        chapterId: 'c1',
+        title: 'My Chapter',
+        coverImageUrl: 'http://example.com/cover.png',
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            chapterPlayerProvider(
+              chapter.chapterId,
+            ).overrideWith(() => FakeChapterPlayer(const ChapterPlayerState())),
+          ],
+          child: storiesTestApp(
+            SizedBox(
+              height: 120,
+              width: 400,
+              child: ChapterPlayerView(chapter: chapter, progress: 0.6),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final backButton = tester.widget<IconButton>(
+        find.ancestor(
+          of: find.byIcon(Icons.replay_10),
+          matching: find.byType(IconButton),
+        ),
+      );
+      final forwardButton = tester.widget<IconButton>(
+        find.ancestor(
+          of: find.byIcon(Icons.forward_10),
+          matching: find.byType(IconButton),
+        ),
+      );
+      expect(backButton.onPressed, isNull);
+      expect(forwardButton.onPressed, isNull);
+    });
+
+    for (final width in [320.0, 800.0]) {
+      testStoryWidget(
+        'centers expanded skip and play controls symmetrically at ${width.toInt()}dp width',
+        (tester) async {
+          final chapter = fakeChapter(
+            chapterId: 'c1',
+            title: 'My Chapter',
+            coverImageUrl: 'http://example.com/cover.png',
+          );
+          await tester.pumpWidget(
+            ProviderScope(
+              overrides: [
+                chapterPlayerProvider(chapter.chapterId).overrideWith(
+                  () => FakeChapterPlayer(const ChapterPlayerState()),
+                ),
+              ],
+              child: storiesTestApp(
+                SizedBox(
+                  height: 450,
+                  width: width,
+                  child: ChapterPlayerView(chapter: chapter, progress: 0.0),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(tester.takeException(), isNull);
+          final backCenter = tester.getCenter(find.byIcon(Icons.replay_10)).dx;
+          final playCenter = tester
+              .getCenter(find.byIcon(Icons.play_arrow).first)
+              .dx;
+          final forwardCenter = tester
+              .getCenter(find.byIcon(Icons.forward_10))
+              .dx;
+          final containerCenter = tester
+              .getCenter(find.byType(ChapterPlayerView))
+              .dx;
+
+          expect(playCenter, closeTo(containerCenter, 1.0));
+          expect(
+            (playCenter - backCenter),
+            closeTo(forwardCenter - playCenter, 1.0),
+          );
+        },
+      );
+    }
   });
 }

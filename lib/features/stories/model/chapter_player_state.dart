@@ -7,5 +7,6 @@ abstract class ChapterPlayerState with _$ChapterPlayerState {
   const factory ChapterPlayerState({
     @Default(0.0) double sliderProgress,
     @Default(false) bool isPlaying,
+    @Default(Duration.zero) Duration chapterDuration,
   }) = _ChapterPlayerState;
 }

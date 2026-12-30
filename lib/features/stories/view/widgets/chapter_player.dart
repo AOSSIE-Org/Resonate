@@ -22,9 +22,18 @@ class ChapterPlayerView extends ConsumerWidget {
     final notifier = ref.read(
       chapterPlayerProvider(chapter.chapterId).notifier,
     );
+    final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final durationMs = notifier.chapterDuration.inMilliseconds.toDouble();
-    final sliderMax = durationMs > 0 ? durationMs : 1000.0;
+    final storedDurationMs = chapter.playDuration > 0
+        ? chapter.playDuration
+        : 0;
+    final effectiveDurationMs = playerState.chapterDuration > Duration.zero
+        ? playerState.chapterDuration.inMilliseconds
+        : storedDurationMs;
+    final sliderMax = effectiveDurationMs > 0
+        ? effectiveDurationMs.toDouble()
+        : 1000.0;
+    final expandedControlsVisible = progress <= 0.45;
 
     return Center(
       child: Container(
@@ -113,14 +122,17 @@ class ChapterPlayerView extends ConsumerWidget {
                           duration: const Duration(milliseconds: 100),
                           opacity: progress > 0.70 ? 0 : 1,
                           child: Text(
-                            formatChapterLength(playerState.sliderProgress.toInt(), AppLocalizations.of(context)!),
+                            formatChapterLength(
+                              playerState.sliderProgress.toInt(),
+                              l10n,
+                            ),
                           ),
                         ),
                         AnimatedOpacity(
                           duration: const Duration(milliseconds: 100),
                           opacity: progress > 0.70 ? 0 : 1,
                           child: Text(
-                            formatChapterLength(chapter.playDuration, AppLocalizations.of(context)!),
+                            formatChapterLength(effectiveDurationMs, l10n),
                           ),
                         ),
                       ],
@@ -129,21 +141,44 @@ class ChapterPlayerView extends ConsumerWidget {
                 ),
               ),
             ),
-            // Expanded play button
+            // Expanded playback controls
             AnimatedPositioned(
               duration: const Duration(milliseconds: 100),
               top: 350 - (3.3 * (progress * 100)) < 200
                   ? 200
                   : 350 - (3.3 * (progress * 100)),
-              left: 175,
+              left: 0,
+              right: 0,
               curve: Curves.easeInOut,
-              child: AnimatedOpacity(
-                duration: const Duration(milliseconds: 200),
-                opacity: progress > 0.45 ? 0 : 1,
-                child: _PlayButton(
-                  isPlaying: playerState.isPlaying,
-                  enabled: progress <= 0.45,
-                  onPressed: notifier.togglePlayPause,
+              child: IgnorePointer(
+                ignoring: !expandedControlsVisible,
+                child: AnimatedOpacity(
+                  duration: const Duration(milliseconds: 200),
+                  opacity: expandedControlsVisible ? 1 : 0,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _SkipButton(
+                        icon: Icons.replay_10,
+                        tooltip: l10n.skipBackward10Seconds,
+                        enabled: expandedControlsVisible,
+                        onPressed: notifier.skipBackward,
+                      ),
+                      SizedBox(width: UiSizes.width_20),
+                      _PlayButton(
+                        isPlaying: playerState.isPlaying,
+                        enabled: expandedControlsVisible,
+                        onPressed: notifier.togglePlayPause,
+                      ),
+                      SizedBox(width: UiSizes.width_20),
+                      _SkipButton(
+                        icon: Icons.forward_10,
+                        tooltip: l10n.skipForward10Seconds,
+                        enabled: expandedControlsVisible,
+                        onPressed: notifier.skipForward,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -192,6 +227,30 @@ class _PlayButton extends StatelessWidget {
         isPlaying ? Icons.pause : Icons.play_arrow,
         color: Theme.of(context).colorScheme.onPrimary,
       ),
+    );
+  }
+}
+
+class _SkipButton extends StatelessWidget {
+  const _SkipButton({
+    required this.icon,
+    required this.tooltip,
+    required this.enabled,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final bool enabled;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      iconSize: UiSizes.size_32,
+      tooltip: tooltip,
+      onPressed: enabled ? onPressed : null,
+      icon: Icon(icon, color: Theme.of(context).colorScheme.onSurface),
     );
   }
 }
