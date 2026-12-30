@@ -107,6 +107,7 @@ void main() {
 
     expect(state.sliderProgress, 0.0);
     expect(state.isPlaying, isFalse);
+    expect(state.chapterDuration, Duration.zero);
   });
 
   test('onSliderChanged updates the slider progress', () {
@@ -758,6 +759,54 @@ void main() {
           container.read(chapterPlayerProvider('c1')).sliderProgress,
           21000.0,
         );
+      },
+    );
+
+    test(
+      'durationChanges updates watched ChapterPlayerState while paused and ignores non-positive or duplicate values',
+      () async {
+        final container = makeContainer();
+        final key = chapterPlayerProvider('c1');
+        var stateUpdates = 0;
+        container.listen(key, (_, _) => stateUpdates++);
+        container
+            .read(key.notifier)
+            .initialize(
+              audioUrl: 'http://audio/c1.mp3',
+              lyrics: '',
+              duration: Duration.zero,
+            );
+        final baselineUpdates = stateUpdates;
+
+        // Paused with zero stored duration: runtime duration notifies listeners
+        // without needing any position or playing event.
+        audio.emitDuration(const Duration(seconds: 30));
+        await Future<void>.delayed(Duration.zero);
+        expect(
+          container.read(key).chapterDuration,
+          const Duration(seconds: 30),
+        );
+        expect(stateUpdates, baselineUpdates + 1);
+
+        // Non-positive or identical emissions must not clobber state or notify.
+        audio.emitDuration(Duration.zero);
+        audio.emitDuration(const Duration(seconds: -5));
+        audio.emitDuration(const Duration(seconds: 30));
+        await Future<void>.delayed(Duration.zero);
+        expect(
+          container.read(key).chapterDuration,
+          const Duration(seconds: 30),
+        );
+        expect(stateUpdates, baselineUpdates + 1);
+
+        // A changed positive runtime duration updates state again.
+        audio.emitDuration(const Duration(seconds: 45));
+        await Future<void>.delayed(Duration.zero);
+        expect(
+          container.read(key).chapterDuration,
+          const Duration(seconds: 45),
+        );
+        expect(stateUpdates, baselineUpdates + 2);
       },
     );
   });

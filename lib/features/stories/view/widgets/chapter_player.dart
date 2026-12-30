@@ -24,8 +24,15 @@ class ChapterPlayerView extends ConsumerWidget {
     );
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final durationMs = notifier.chapterDuration.inMilliseconds.toDouble();
-    final sliderMax = durationMs > 0 ? durationMs : 1000.0;
+    final storedDurationMs = chapter.playDuration > 0
+        ? chapter.playDuration
+        : 0;
+    final effectiveDurationMs = playerState.chapterDuration > Duration.zero
+        ? playerState.chapterDuration.inMilliseconds
+        : storedDurationMs;
+    final sliderMax = effectiveDurationMs > 0
+        ? effectiveDurationMs.toDouble()
+        : 1000.0;
     final expandedControlsVisible = progress <= 0.45;
 
     return Center(
@@ -125,7 +132,7 @@ class ChapterPlayerView extends ConsumerWidget {
                           duration: const Duration(milliseconds: 100),
                           opacity: progress > 0.70 ? 0 : 1,
                           child: Text(
-                            formatChapterLength(chapter.playDuration, l10n),
+                            formatChapterLength(effectiveDurationMs, l10n),
                           ),
                         ),
                       ],

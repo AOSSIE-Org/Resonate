@@ -14,13 +14,15 @@ class ChapterPlayer extends _$ChapterPlayer {
   ChapterAudio? _audio;
   final LyricController _lyricController = LyricController();
   final _subscriptions = <StreamSubscription<void>>[];
-  Duration _chapterDuration = Duration.zero;
+  Duration _storedDuration = Duration.zero;
   Duration _lastConfirmedPosition = Duration.zero;
   bool _isSeeking = false;
   Duration? _queuedSeekTarget;
 
   LyricController get lyricController => _lyricController;
-  Duration get chapterDuration => _chapterDuration;
+  Duration get chapterDuration => state.chapterDuration > Duration.zero
+      ? state.chapterDuration
+      : _storedDuration;
 
   @override
   ChapterPlayerState build(String chapterId) {
@@ -41,7 +43,10 @@ class ChapterPlayer extends _$ChapterPlayer {
     required String lyrics,
     required Duration duration,
   }) {
-    _chapterDuration = duration;
+    // Keep the initial stored duration out of `state` here because
+    // ChapterPlayPage calls initialize() inside initState() while the widget
+    // tree is building; runtime updates arrive asynchronously via durationChanges.
+    _storedDuration = duration > Duration.zero ? duration : Duration.zero;
     _lyricController.load(lyrics);
 
     final audio = ref.read(chapterAudioFactoryProvider)();
@@ -58,8 +63,12 @@ class ChapterPlayer extends _$ChapterPlayer {
         _lyricController.setPosition(position);
       }),
       audio.durationChanges.listen((duration) {
-        if (!ref.mounted || duration <= Duration.zero) return;
-        _chapterDuration = duration;
+        if (!ref.mounted ||
+            duration <= Duration.zero ||
+            duration == state.chapterDuration) {
+          return;
+        }
+        state = state.copyWith(chapterDuration: duration);
       }),
       audio.playingChanges.listen((isPlaying) {
         if (!ref.mounted) return;
@@ -90,14 +99,15 @@ class ChapterPlayer extends _$ChapterPlayer {
       milliseconds: currentMs < 0 ? 0 : currentMs,
     );
     var target = currentPosition + offset;
+    final duration = chapterDuration;
 
     if (target < Duration.zero) {
       target = Duration.zero;
-    } else if (_chapterDuration > Duration.zero && target > _chapterDuration) {
+    } else if (duration > Duration.zero && target > duration) {
       // Only enforce the upper bound when a positive duration is known;
       // when stored/runtime duration is still zero, avoid clamping forward
       // skips back to zero or inventing a synthetic duration.
-      target = _chapterDuration;
+      target = duration;
     }
 
     _enqueueSeek(target);

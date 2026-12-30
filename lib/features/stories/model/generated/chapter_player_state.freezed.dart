@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ChapterPlayerState {
 
- double get sliderProgress; bool get isPlaying;
+ double get sliderProgress; bool get isPlaying; Duration get chapterDuration;
 /// Create a copy of ChapterPlayerState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $ChapterPlayerStateCopyWith<ChapterPlayerState> get copyWith => _$ChapterPlayerS
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChapterPlayerState&&(identical(other.sliderProgress, sliderProgress) || other.sliderProgress == sliderProgress)&&(identical(other.isPlaying, isPlaying) || other.isPlaying == isPlaying));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChapterPlayerState&&(identical(other.sliderProgress, sliderProgress) || other.sliderProgress == sliderProgress)&&(identical(other.isPlaying, isPlaying) || other.isPlaying == isPlaying)&&(identical(other.chapterDuration, chapterDuration) || other.chapterDuration == chapterDuration));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,sliderProgress,isPlaying);
+int get hashCode => Object.hash(runtimeType,sliderProgress,isPlaying,chapterDuration);
 
 @override
 String toString() {
-  return 'ChapterPlayerState(sliderProgress: $sliderProgress, isPlaying: $isPlaying)';
+  return 'ChapterPlayerState(sliderProgress: $sliderProgress, isPlaying: $isPlaying, chapterDuration: $chapterDuration)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $ChapterPlayerStateCopyWith<$Res>  {
   factory $ChapterPlayerStateCopyWith(ChapterPlayerState value, $Res Function(ChapterPlayerState) _then) = _$ChapterPlayerStateCopyWithImpl;
 @useResult
 $Res call({
- double sliderProgress, bool isPlaying
+ double sliderProgress, bool isPlaying, Duration chapterDuration
 });
 
 
@@ -62,11 +62,12 @@ class _$ChapterPlayerStateCopyWithImpl<$Res>
 
 /// Create a copy of ChapterPlayerState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? sliderProgress = null,Object? isPlaying = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? sliderProgress = null,Object? isPlaying = null,Object? chapterDuration = null,}) {
   return _then(_self.copyWith(
 sliderProgress: null == sliderProgress ? _self.sliderProgress : sliderProgress // ignore: cast_nullable_to_non_nullable
 as double,isPlaying: null == isPlaying ? _self.isPlaying : isPlaying // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,chapterDuration: null == chapterDuration ? _self.chapterDuration : chapterDuration // ignore: cast_nullable_to_non_nullable
+as Duration,
   ));
 }
 
@@ -151,10 +152,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( double sliderProgress,  bool isPlaying)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( double sliderProgress,  bool isPlaying,  Duration chapterDuration)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ChapterPlayerState() when $default != null:
-return $default(_that.sliderProgress,_that.isPlaying);case _:
+return $default(_that.sliderProgress,_that.isPlaying,_that.chapterDuration);case _:
   return orElse();
 
 }
@@ -172,10 +173,10 @@ return $default(_that.sliderProgress,_that.isPlaying);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( double sliderProgress,  bool isPlaying)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( double sliderProgress,  bool isPlaying,  Duration chapterDuration)  $default,) {final _that = this;
 switch (_that) {
 case _ChapterPlayerState():
-return $default(_that.sliderProgress,_that.isPlaying);case _:
+return $default(_that.sliderProgress,_that.isPlaying,_that.chapterDuration);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -192,10 +193,10 @@ return $default(_that.sliderProgress,_that.isPlaying);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( double sliderProgress,  bool isPlaying)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( double sliderProgress,  bool isPlaying,  Duration chapterDuration)?  $default,) {final _that = this;
 switch (_that) {
 case _ChapterPlayerState() when $default != null:
-return $default(_that.sliderProgress,_that.isPlaying);case _:
+return $default(_that.sliderProgress,_that.isPlaying,_that.chapterDuration);case _:
   return null;
 
 }
@@ -207,11 +208,12 @@ return $default(_that.sliderProgress,_that.isPlaying);case _:
 
 
 class _ChapterPlayerState implements ChapterPlayerState {
-  const _ChapterPlayerState({this.sliderProgress = 0.0, this.isPlaying = false});
+  const _ChapterPlayerState({this.sliderProgress = 0.0, this.isPlaying = false, this.chapterDuration = Duration.zero});
   
 
 @override@JsonKey() final  double sliderProgress;
 @override@JsonKey() final  bool isPlaying;
+@override@JsonKey() final  Duration chapterDuration;
 
 /// Create a copy of ChapterPlayerState
 /// with the given fields replaced by the non-null parameter values.
@@ -223,16 +225,16 @@ _$ChapterPlayerStateCopyWith<_ChapterPlayerState> get copyWith => __$ChapterPlay
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChapterPlayerState&&(identical(other.sliderProgress, sliderProgress) || other.sliderProgress == sliderProgress)&&(identical(other.isPlaying, isPlaying) || other.isPlaying == isPlaying));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChapterPlayerState&&(identical(other.sliderProgress, sliderProgress) || other.sliderProgress == sliderProgress)&&(identical(other.isPlaying, isPlaying) || other.isPlaying == isPlaying)&&(identical(other.chapterDuration, chapterDuration) || other.chapterDuration == chapterDuration));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,sliderProgress,isPlaying);
+int get hashCode => Object.hash(runtimeType,sliderProgress,isPlaying,chapterDuration);
 
 @override
 String toString() {
-  return 'ChapterPlayerState(sliderProgress: $sliderProgress, isPlaying: $isPlaying)';
+  return 'ChapterPlayerState(sliderProgress: $sliderProgress, isPlaying: $isPlaying, chapterDuration: $chapterDuration)';
 }
 
 
@@ -243,7 +245,7 @@ abstract mixin class _$ChapterPlayerStateCopyWith<$Res> implements $ChapterPlaye
   factory _$ChapterPlayerStateCopyWith(_ChapterPlayerState value, $Res Function(_ChapterPlayerState) _then) = __$ChapterPlayerStateCopyWithImpl;
 @override @useResult
 $Res call({
- double sliderProgress, bool isPlaying
+ double sliderProgress, bool isPlaying, Duration chapterDuration
 });
 
 
@@ -260,11 +262,12 @@ class __$ChapterPlayerStateCopyWithImpl<$Res>
 
 /// Create a copy of ChapterPlayerState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? sliderProgress = null,Object? isPlaying = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? sliderProgress = null,Object? isPlaying = null,Object? chapterDuration = null,}) {
   return _then(_ChapterPlayerState(
 sliderProgress: null == sliderProgress ? _self.sliderProgress : sliderProgress // ignore: cast_nullable_to_non_nullable
 as double,isPlaying: null == isPlaying ? _self.isPlaying : isPlaying // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,chapterDuration: null == chapterDuration ? _self.chapterDuration : chapterDuration // ignore: cast_nullable_to_non_nullable
+as Duration,
   ));
 }
 

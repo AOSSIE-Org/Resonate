@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_lyric/flutter_lyric.dart';
+import 'package:resonate/features/stories/data/services/chapter_audio.dart';
 import 'package:resonate/features/stories/model/chapter.dart';
 import 'package:resonate/features/stories/model/chapter_player_state.dart';
 import 'package:resonate/features/stories/view/pages/chapter_play_page.dart';
@@ -52,6 +55,44 @@ class _StubChapterPlayer extends ChapterPlayer {
 
   @override
   void onSliderChanged(double value) => sliderChanges.add(value);
+}
+
+class _FakeChapterAudio implements ChapterAudio {
+  final _position = StreamController<Duration>.broadcast();
+  final _duration = StreamController<Duration>.broadcast();
+  final _playing = StreamController<bool>.broadcast();
+
+  @override
+  Stream<Duration> get positionChanges => _position.stream;
+
+  @override
+  Stream<Duration> get durationChanges => _duration.stream;
+
+  @override
+  Stream<bool> get playingChanges => _playing.stream;
+
+  @override
+  Future<void> load(String url) async {}
+
+  @override
+  Future<void> play() async {}
+
+  @override
+  Future<void> pause() async {}
+
+  @override
+  Future<void> seek(Duration position) async {}
+
+  @override
+  Future<void> release() async {}
+
+  void emitDuration(Duration duration) => _duration.add(duration);
+
+  void dispose() {
+    _position.close();
+    _duration.close();
+    _playing.close();
+  }
 }
 
 Chapter buildChapter({
@@ -303,5 +344,65 @@ void main() {
       final slider = tester.widget<Slider>(find.byType(Slider));
       expect(slider.value, slider.max);
     });
+
+    testStoryWidget(
+      'updates slider max and total duration label when duration arrives while paused with zero stored duration',
+      (tester) async {
+        final fakeAudio = _FakeChapterAudio();
+        addTearDown(fakeAudio.dispose);
+
+        await pumpStoriesPage(
+          tester,
+          ChapterPlayPage(chapter: buildChapter(playDuration: 0)),
+          overrides: [
+            chapterAudioFactoryProvider.overrideWithValue(() => fakeAudio),
+          ],
+        );
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(tester.widget<Slider>(find.byType(Slider)).max, 1000.0);
+        expect(find.text('0:00 min'), findsNWidgets(2));
+
+        // Emit only duration while paused (no position or play events).
+        fakeAudio.emitDuration(const Duration(seconds: 30));
+        await tester.pumpAndSettle();
+
+        expect(tester.widget<Slider>(find.byType(Slider)).max, 30000.0);
+        expect(find.text('0:30 min'), findsOneWidget);
+      },
+    );
+
+    testStoryWidget(
+      'overrides positive stored duration in slider max and label when runtime duration arrives while paused',
+      (tester) async {
+        final fakeAudio = _FakeChapterAudio();
+        addTearDown(fakeAudio.dispose);
+
+        await pumpStoriesPage(
+          tester,
+          ChapterPlayPage(chapter: buildChapter(playDuration: 65000)),
+          overrides: [
+            chapterAudioFactoryProvider.overrideWithValue(() => fakeAudio),
+          ],
+        );
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(tester.widget<Slider>(find.byType(Slider)).max, 65000.0);
+        expect(find.text('1:05 min'), findsOneWidget);
+
+        // Runtime duration replaces positive stored duration cleanly; zero is ignored.
+        fakeAudio.emitDuration(const Duration(seconds: 45));
+        await tester.pumpAndSettle();
+        expect(tester.widget<Slider>(find.byType(Slider)).max, 45000.0);
+        expect(find.text('0:45 min'), findsOneWidget);
+
+        fakeAudio.emitDuration(Duration.zero);
+        await tester.pumpAndSettle();
+        expect(tester.widget<Slider>(find.byType(Slider)).max, 45000.0);
+        expect(find.text('0:45 min'), findsOneWidget);
+      },
+    );
   });
 }
