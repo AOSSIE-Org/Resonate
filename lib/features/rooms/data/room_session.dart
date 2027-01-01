@@ -8,6 +8,7 @@ import 'package:resonate/features/rooms/data/active_room.dart';
 import 'package:resonate/features/rooms/data/repositories/rooms_repository.dart';
 import 'package:resonate/features/rooms/model/appwrite_room.dart';
 import 'package:resonate/features/rooms/model/participant.dart';
+import 'package:resonate/features/rooms/model/report_and_kick_result.dart';
 import 'package:resonate/features/rooms/model/single_room_state.dart';
 import 'package:resonate/features/rooms/model/user_report_model.dart';
 import 'package:resonate/features/live_audio/data/services/livekit_controller.dart';
@@ -18,14 +19,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'generated/room_session.g.dart';
 
 enum ParticipantRole { moderator, speaker, listener }
-
-enum ReportAndKickResult {
-  success,
-  reportFailed,
-  banFailed,
-  kickFailed,
-  banAndKickFailed,
-}
 
 @riverpod
 class RoomSession extends _$RoomSession {

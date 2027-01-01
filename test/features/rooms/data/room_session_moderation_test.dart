@@ -9,6 +9,7 @@ import 'package:resonate/features/auth/model/auth_state.dart';
 import 'package:resonate/features/rooms/data/room_session.dart';
 import 'package:resonate/features/rooms/model/appwrite_room.dart';
 import 'package:resonate/features/rooms/model/participant.dart';
+import 'package:resonate/features/rooms/model/report_and_kick_result.dart';
 import 'package:resonate/utils/constants.dart';
 import 'package:resonate/utils/enums/report_type_enum.dart';
 

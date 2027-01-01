@@ -5,6 +5,7 @@ import 'package:focused_menu/modals.dart';
 import 'package:resonate/features/profile/view/widgets/user_profile_card.dart';
 import 'package:resonate/features/rooms/model/appwrite_room.dart';
 import 'package:resonate/features/rooms/model/participant.dart';
+import 'package:resonate/features/rooms/model/report_and_kick_result.dart';
 import 'package:resonate/features/rooms/data/room_session.dart';
 import 'package:resonate/shared/widgets/session_participant_card.dart';
 import 'package:resonate/l10n/app_localizations.dart';
@@ -84,28 +85,31 @@ class ParticipantBlock extends ConsumerWidget {
     if (draft == null) return;
 
     final notifier = ref.read(roomSessionProvider(room).notifier);
-    final ReportAndKickResult result;
+    final bool success;
+    final String message;
     if (kick) {
-      result = await notifier.reportAndKick(room, participant, report: draft);
-    } else {
-      final filed = await notifier.reportParticipantOnly(
+      final result = await notifier.reportAndKick(
+        room,
         participant,
         report: draft,
       );
-      result = filed
-          ? ReportAndKickResult.success
-          : ReportAndKickResult.reportFailed;
+      success = result == ReportAndKickResult.success;
+      message = switch (result) {
+        ReportAndKickResult.success => l10n.reportSubmitted,
+        ReportAndKickResult.reportFailed => l10n.reportFailed,
+        ReportAndKickResult.banFailed => l10n.participantBanFailed,
+        ReportAndKickResult.kickFailed => l10n.reportKickFailed,
+        ReportAndKickResult.banAndKickFailed => l10n.reportBanAndKickFailed,
+      };
+    } else {
+      success = await notifier.reportParticipantOnly(
+        participant,
+        report: draft,
+      );
+      message = success ? l10n.reportSubmitted : l10n.reportFailed;
     }
-    final message = switch (result) {
-      ReportAndKickResult.success => l10n.reportSubmitted,
-      ReportAndKickResult.reportFailed => l10n.reportFailed,
-      ReportAndKickResult.banFailed => l10n.participantBanFailed,
-      ReportAndKickResult.kickFailed => l10n.reportKickFailed,
-      ReportAndKickResult.banAndKickFailed => l10n.reportBanAndKickFailed,
-    };
-    final success = result == ReportAndKickResult.success;
     customSnackbar(
-      success ? l10n.success : l10n.error,
+      success ? l10n.success : l10n.tryAgain,
       message,
       success ? LogType.success : LogType.error,
     );

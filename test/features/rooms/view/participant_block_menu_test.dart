@@ -5,6 +5,7 @@ import 'package:resonate/features/live_audio/data/services/livekit_controller.da
 import 'package:resonate/features/profile/data/repositories/profile_repository.dart';
 import 'package:resonate/features/rooms/data/room_session.dart';
 import 'package:resonate/features/rooms/model/participant.dart';
+import 'package:resonate/features/rooms/model/report_and_kick_result.dart';
 import 'package:resonate/features/rooms/model/single_room_state.dart';
 import 'package:resonate/features/rooms/view/widgets/participant_block.dart';
 import 'package:resonate/features/rooms/view/widgets/report_widget.dart';
@@ -310,6 +311,7 @@ void main() {
       await tester.tap(find.widgetWithText(ElevatedButton, 'Submit Report'));
       await tester.pumpAndSettle();
       if (expectedMessage != null) {
+        expect(find.text('Try Again!'), findsOneWidget);
         expect(find.text(expectedMessage), findsOneWidget);
         expect(find.text('Report Submitted Successfully'), findsNothing);
       }
@@ -330,6 +332,20 @@ void main() {
       expect(session.reportAndKickCount, 1);
       expect(session.lastReported?.uid, 'guest');
       expect(session.lastReportDraft?.type, ReportTypeEnum.spam);
+    });
+
+    testAppWidget('shows a failed report without kicking', (tester) async {
+      await pumpBlock(
+        tester,
+        me: listener,
+        participant: fakeParticipant(uid: 'guest'),
+        reportFails: true,
+      );
+
+      await fileReport(tester, expectedMessage: 'Report Submission Failed');
+
+      expect(session.reportOnlyCount, 1);
+      expect(session.reportAndKickCount, 0);
     });
 
     // Backing out of the form must not file anything.
