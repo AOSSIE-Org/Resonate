@@ -85,56 +85,53 @@ class DeleteAccountPage extends ConsumerWidget {
                 ),
               ),
               SizedBox(height: UiSizes.height_40),
-              SizedBox(
-                width: double.maxFinite,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Theme.of(context).colorScheme.error,
-                    foregroundColor: Theme.of(context).colorScheme.onError,
-                    disabledForegroundColor: Theme.of(
-                      context,
-                    ).colorScheme.error.withAlpha(100),
-                    disabledBackgroundColor: Theme.of(
-                      context,
-                    ).colorScheme.error.withAlpha(50),
-                    fixedSize: Size.infinite,
-                    minimumSize: Size(double.infinity, UiSizes.height_50),
-                    padding: EdgeInsets.symmetric(
-                      vertical: UiSizes.height_12,
-                      horizontal: UiSizes.width_16,
-                    ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Theme.of(context).colorScheme.error,
+                  foregroundColor: Theme.of(context).colorScheme.onError,
+                  disabledForegroundColor: Theme.of(
+                    context,
+                  ).colorScheme.error.withAlpha(100),
+                  disabledBackgroundColor: Theme.of(
+                    context,
+                  ).colorScheme.error.withAlpha(50),
+                  fixedSize: Size.infinite,
+                  minimumSize: Size(double.infinity, UiSizes.height_50),
+                  padding: EdgeInsets.symmetric(
+                    vertical: UiSizes.height_12,
+                    horizontal: UiSizes.width_16,
                   ),
-                  onPressed: deleting.canDelete
-                      ? () async {
-                          final ok = await ref
-                              .read(deleteAccountProvider.notifier)
-                              .deleteAccount();
-                          // On success the session turns unauthenticated and the
-                          // router takes the user out on its own.
-                          if (!ok) {
-                            customSnackbar(
-                              l10n.error,
-                              l10n.deleteAccountFailed,
-                              LogType.error,
-                            );
-                          }
-                        }
-                      : null,
-                  child: deleting.isDeleting
-                      ? SizedBox(
-                          height: UiSizes.size_20,
-                          width: UiSizes.size_20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: UiSizes.width_2,
-                            color: Theme.of(context).colorScheme.onError,
-                          ),
-                        )
-                      : Text(
-                          l10n.iUnderstandDeleteMyAccount,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: UiSizes.size_16),
-                        ),
                 ),
+                onPressed: deleting.canDelete
+                    ? () async {
+                        final ok = await ref
+                            .read(deleteAccountProvider.notifier)
+                            .deleteAccount();
+                        // On success the session turns unauthenticated and the
+                        // router takes the user out on its own.
+                        if (!ok) {
+                          customSnackbar(
+                            l10n.error,
+                            l10n.deleteAccountFailed,
+                            LogType.error,
+                          );
+                        }
+                      }
+                    : null,
+                child: deleting.isDeleting
+                    ? SizedBox(
+                        height: UiSizes.size_20,
+                        width: UiSizes.size_20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: UiSizes.width_2,
+                          color: Theme.of(context).colorScheme.onError,
+                        ),
+                      )
+                    : Text(
+                        l10n.iUnderstandDeleteMyAccount,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: UiSizes.size_16),
+                      ),
               ),
             ],
           ),

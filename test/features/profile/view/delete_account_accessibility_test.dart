@@ -10,8 +10,6 @@ import 'package:resonate/features/theme/model/theme_modes.dart';
 import '../profile_test_helpers.dart';
 
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
-
   // Use the app's font metrics so the label wraps as it does on the device.
   setUpAll(() async {
     final fonts = FontLoader('Poppins');
