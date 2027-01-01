@@ -30,7 +30,9 @@ extension DateTimeExtensions on DateTime {
   /// Falls back to date format (YYYY-MM-DD) for dates older than 7 days.
   String formatDateTime(BuildContext context) {
     final now = DateTime.now();
-    final difference = now.difference(this);
+    // Clock skew can make a timestamp slightly in the future;
+    // never show negative "minutes ago".
+    final difference = now.isBefore(this) ? Duration.zero : now.difference(this);
     final localizations = AppLocalizations.of(context)!;
 
     if (difference.inMinutes < 60) {
