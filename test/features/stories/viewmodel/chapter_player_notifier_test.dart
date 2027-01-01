@@ -18,6 +18,9 @@ class _FakeChapterAudio implements ChapterAudio {
   int releaseCount = 0;
   final seeks = <Duration>[];
 
+  // Set to hold seeks open, as a slow network source would.
+  Completer<void>? seekGate;
+
   @override
   Stream<Duration> get positionChanges => _position.stream;
 
@@ -34,7 +37,10 @@ class _FakeChapterAudio implements ChapterAudio {
   Future<void> pause() async => pauseCount++;
 
   @override
-  Future<void> seek(Duration position) async => seeks.add(position);
+  Future<void> seek(Duration position) async {
+    seeks.add(position);
+    await seekGate?.future;
+  }
 
   @override
   Future<void> release() async => releaseCount++;
@@ -67,14 +73,17 @@ void main() {
     return container;
   }
 
-  ChapterPlayer started(ProviderContainer container) {
+  ChapterPlayer started(
+    ProviderContainer container, {
+    Duration duration = const Duration(seconds: 30),
+  }) {
     final key = chapterPlayerProvider('c1');
     container.listen(key, (_, _) {});
     final notifier = container.read(key.notifier);
     notifier.initialize(
       audioUrl: 'http://audio/c1.mp3',
       lyrics: '',
-      duration: const Duration(seconds: 30),
+      duration: duration,
     );
     return notifier;
   }
@@ -159,6 +168,104 @@ void main() {
     notifier.seek(const Duration(seconds: 5));
 
     expect(audio.seeks, [const Duration(seconds: 5)]);
+  });
+
+  group('skipping', () {
+    double progressOf(ProviderContainer container) =>
+        container.read(chapterPlayerProvider('c1')).sliderProgress;
+
+    test('forward seeks ten seconds ahead', () {
+      final container = makeContainer();
+      final notifier = started(container)..onSliderChanged(5000);
+
+      notifier.skipForward();
+
+      expect(audio.seeks, [const Duration(seconds: 15)]);
+      expect(progressOf(container), 15000);
+    });
+
+    test('backward seeks ten seconds back', () {
+      final container = makeContainer();
+      final notifier = started(container)..onSliderChanged(25000);
+
+      notifier.skipBackward();
+
+      expect(audio.seeks, [const Duration(seconds: 15)]);
+      expect(progressOf(container), 15000);
+    });
+
+    test('backward stops at the start of the chapter', () {
+      final container = makeContainer();
+      final notifier = started(container)..onSliderChanged(4000);
+
+      notifier.skipBackward();
+
+      expect(audio.seeks, [Duration.zero]);
+      expect(progressOf(container), 0);
+    });
+
+    test('forward stops at the end of the chapter', () {
+      final container = makeContainer();
+      final notifier = started(container)..onSliderChanged(25000);
+
+      notifier.skipForward();
+
+      expect(audio.seeks, [const Duration(seconds: 30)]);
+      expect(progressOf(container), 30000);
+    });
+
+    // The stored duration can be shorter than the audio; skipping ahead from
+    // beyond it must not throw the listener backwards.
+    test('forward never moves back from past the stored duration', () {
+      final container = makeContainer();
+      final notifier = started(container)..onSliderChanged(34000);
+
+      notifier.skipForward();
+
+      expect(audio.seeks, [const Duration(seconds: 34)]);
+    });
+
+    test('forward still works when the stored duration is missing', () {
+      final container = makeContainer();
+      final notifier = started(container, duration: Duration.zero)
+        ..onSliderChanged(5000);
+
+      notifier.skipForward();
+
+      expect(audio.seeks, [const Duration(seconds: 15)]);
+    });
+
+    // Until a seek lands the player keeps reporting the old position, which
+    // would otherwise swallow the second of two quick taps.
+    test('quick taps add up while the first seek is in flight', () async {
+      final container = makeContainer();
+      final notifier = started(container);
+      audio.seekGate = Completer<void>();
+
+      notifier.skipForward();
+      audio.emitPosition(const Duration(milliseconds: 200));
+      await Future<void>.delayed(Duration.zero);
+      notifier.skipForward();
+
+      expect(audio.seeks, const [Duration(seconds: 10), Duration(seconds: 20)]);
+    });
+
+    test(
+      'position events drive the slider again once the seek lands',
+      () async {
+        final container = makeContainer();
+        final notifier = started(container);
+        audio.seekGate = Completer<void>();
+
+        notifier.skipForward();
+        audio.seekGate!.complete();
+        await Future<void>.delayed(Duration.zero);
+        audio.emitPosition(const Duration(milliseconds: 10200));
+        await Future<void>.delayed(Duration.zero);
+
+        expect(progressOf(container), 10200);
+      },
+    );
   });
 
   test('disposing the container releases the audio player', () {

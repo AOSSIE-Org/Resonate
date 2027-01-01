@@ -2518,5 +2518,13 @@
                 "example": "2.5"
             }
         }
+    },
+    "skipBackTenSeconds": "Skip back 10 seconds",
+    "@skipBackTenSeconds": {
+        "description": "Tooltip and screen reader label of the chapter player button that rewinds ten seconds."
+    },
+    "skipForwardTenSeconds": "Skip forward 10 seconds",
+    "@skipForwardTenSeconds": {
+        "description": "Tooltip and screen reader label of the chapter player button that jumps ahead ten seconds."
     }
 }

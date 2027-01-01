@@ -8,7 +8,6 @@ import 'package:resonate/features/stories/viewmodel/chapter_player_notifier.dart
 
 import 'stories_test_helpers.dart';
 
-
 class _StubChapterPlayer extends ChapterPlayer {
   _StubChapterPlayer(this._state);
 
@@ -16,6 +15,8 @@ class _StubChapterPlayer extends ChapterPlayer {
 
   ({String audioUrl, String lyrics, Duration duration})? initializedWith;
   int toggleCount = 0;
+  int skipForwardCount = 0;
+  int skipBackwardCount = 0;
   final List<Duration> seeks = [];
   final List<double> sliderChanges = [];
 
@@ -39,6 +40,12 @@ class _StubChapterPlayer extends ChapterPlayer {
 
   @override
   void togglePlayPause() => toggleCount++;
+
+  @override
+  void skipForward() => skipForwardCount++;
+
+  @override
+  void skipBackward() => skipBackwardCount++;
 
   @override
   void seek(Duration position) => seeks.add(position);
@@ -168,6 +175,46 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(player.toggleCount, 1);
+    });
+
+    testStoryWidget('tapping the back button asks the player to skip back', (
+      tester,
+    ) async {
+      await pumpPlayPage(tester);
+
+      await tester.tap(find.byTooltip('Skip back 10 seconds'));
+      await tester.pumpAndSettle();
+
+      expect(player.skipBackwardCount, 1);
+      expect(player.skipForwardCount, 0);
+    });
+
+    testStoryWidget(
+      'tapping the forward button asks the player to skip ahead',
+      (tester) async {
+        await pumpPlayPage(tester);
+
+        await tester.tap(find.byTooltip('Skip forward 10 seconds'));
+        await tester.pumpAndSettle();
+
+        expect(player.skipForwardCount, 1);
+        expect(player.skipBackwardCount, 0);
+      },
+    );
+
+    testStoryWidget('place the skip buttons either side of play', (
+      tester,
+    ) async {
+      await pumpPlayPage(tester);
+
+      final back = tester.getCenter(find.byIcon(Icons.replay_10));
+      final play = tester.getCenter(find.byIcon(Icons.play_arrow).first);
+      final forward = tester.getCenter(find.byIcon(Icons.forward_10));
+
+      expect(back.dx, lessThan(play.dx));
+      expect(forward.dx, greaterThan(play.dx));
+      expect(back.dy, closeTo(play.dy, 0.01));
+      expect(forward.dy, closeTo(play.dy, 0.01));
     });
 
     testStoryWidget('offer a seek slider across the chapter', (tester) async {

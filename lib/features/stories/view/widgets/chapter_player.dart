@@ -22,6 +22,7 @@ class ChapterPlayerView extends ConsumerWidget {
     final notifier = ref.read(
       chapterPlayerProvider(chapter.chapterId).notifier,
     );
+    final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final durationMs = notifier.chapterDuration.inMilliseconds.toDouble();
     final sliderMax = durationMs > 0 ? durationMs : 1000.0;
@@ -113,14 +114,20 @@ class ChapterPlayerView extends ConsumerWidget {
                           duration: const Duration(milliseconds: 100),
                           opacity: progress > 0.70 ? 0 : 1,
                           child: Text(
-                            formatChapterLength(playerState.sliderProgress.toInt(), AppLocalizations.of(context)!),
+                            formatChapterLength(
+                              playerState.sliderProgress.toInt(),
+                              AppLocalizations.of(context)!,
+                            ),
                           ),
                         ),
                         AnimatedOpacity(
                           duration: const Duration(milliseconds: 100),
                           opacity: progress > 0.70 ? 0 : 1,
                           child: Text(
-                            formatChapterLength(chapter.playDuration, AppLocalizations.of(context)!),
+                            formatChapterLength(
+                              chapter.playDuration,
+                              AppLocalizations.of(context)!,
+                            ),
                           ),
                         ),
                       ],
@@ -129,21 +136,41 @@ class ChapterPlayerView extends ConsumerWidget {
                 ),
               ),
             ),
-            // Expanded play button
+            // Expanded transport: skip back, play, skip forward
             AnimatedPositioned(
               duration: const Duration(milliseconds: 100),
               top: 350 - (3.3 * (progress * 100)) < 200
                   ? 200
                   : 350 - (3.3 * (progress * 100)),
-              left: 175,
+              left: 0,
+              right: 0,
               curve: Curves.easeInOut,
               child: AnimatedOpacity(
                 duration: const Duration(milliseconds: 200),
                 opacity: progress > 0.45 ? 0 : 1,
-                child: _PlayButton(
-                  isPlaying: playerState.isPlaying,
-                  enabled: progress <= 0.45,
-                  onPressed: notifier.togglePlayPause,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _SkipButton(
+                      icon: Icons.replay_10,
+                      tooltip: l10n.skipBackTenSeconds,
+                      enabled: progress <= 0.45,
+                      onPressed: notifier.skipBackward,
+                    ),
+                    SizedBox(width: UiSizes.width_5),
+                    _PlayButton(
+                      isPlaying: playerState.isPlaying,
+                      enabled: progress <= 0.45,
+                      onPressed: notifier.togglePlayPause,
+                    ),
+                    SizedBox(width: UiSizes.width_5),
+                    _SkipButton(
+                      icon: Icons.forward_10,
+                      tooltip: l10n.skipForwardTenSeconds,
+                      enabled: progress <= 0.45,
+                      onPressed: notifier.skipForward,
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -165,6 +192,31 @@ class ChapterPlayerView extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _SkipButton extends StatelessWidget {
+  const _SkipButton({
+    required this.icon,
+    required this.tooltip,
+    required this.enabled,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final bool enabled;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      iconSize: UiSizes.size_30,
+      tooltip: tooltip,
+      color: Theme.of(context).colorScheme.onSurface,
+      onPressed: enabled ? onPressed : null,
+      icon: Icon(icon),
     );
   }
 }
