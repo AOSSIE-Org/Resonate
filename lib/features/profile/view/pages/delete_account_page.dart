@@ -18,74 +18,74 @@ class DeleteAccountPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.deleteAccount)),
-      body: Container(
-        padding: EdgeInsets.symmetric(
-          vertical: UiSizes.height_20,
-          horizontal: UiSizes.width_20,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: EdgeInsets.symmetric(vertical: UiSizes.height_5),
-              child: Text(
-                l10n.deleteMyAccount,
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: UiSizes.size_16,
-                  color: Theme.of(context).colorScheme.error,
-                ),
-              ),
-            ),
-            Text(l10n.deleteAccountPermanent),
-            SizedBox(height: UiSizes.height_40),
-            RichText(
-              text: TextSpan(
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.error,
-                  fontSize: UiSizes.size_16,
-                ),
-                children: [
-                  TextSpan(text: l10n.toConfirmType),
-                  TextSpan(
-                    text: ' "$username" ',
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  TextSpan(text: l10n.inTheBoxBelow),
-                ],
-              ),
-            ),
-            SizedBox(height: UiSizes.height_10),
-            TextField(
-              onChanged: (value) => ref
-                  .read(deleteAccountProvider.notifier)
-                  .setButtonActive(value == username),
-              keyboardType: TextInputType.text,
-              autocorrect: false,
-              cursorColor: Theme.of(context).colorScheme.error,
-              decoration: InputDecoration(
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: EdgeInsets.symmetric(
+            vertical: UiSizes.height_20,
+            horizontal: UiSizes.width_20,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: UiSizes.height_5),
+                child: Text(
+                  l10n.deleteMyAccount,
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: UiSizes.size_16,
                     color: Theme.of(context).colorScheme.error,
-                    width: UiSizes.width_2,
-                  ),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(
-                    color: Theme.of(context).colorScheme.outline,
                   ),
                 ),
               ),
-            ),
-            SizedBox(height: UiSizes.height_40),
-            SizedBox(
-              width: double.maxFinite,
-              child: ElevatedButton(
+              Text(l10n.deleteAccountPermanent),
+              SizedBox(height: UiSizes.height_40),
+              Text.rich(
+                TextSpan(
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.error,
+                    fontSize: UiSizes.size_16,
+                  ),
+                  children: [
+                    TextSpan(text: l10n.toConfirmType),
+                    TextSpan(
+                      text: ' "$username" ',
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    TextSpan(text: l10n.inTheBoxBelow),
+                  ],
+                ),
+              ),
+              SizedBox(height: UiSizes.height_10),
+              TextField(
+                onChanged: (value) => ref
+                    .read(deleteAccountProvider.notifier)
+                    .setButtonActive(value == username),
+                keyboardType: TextInputType.text,
+                autocorrect: false,
+                cursorColor: Theme.of(context).colorScheme.error,
+                decoration: InputDecoration(
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(
+                      color: Theme.of(context).colorScheme.error,
+                      width: UiSizes.width_2,
+                    ),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(
+                      color: Theme.of(context).colorScheme.outline,
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(height: UiSizes.height_40),
+              ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Theme.of(context).colorScheme.error,
                   foregroundColor: Theme.of(context).colorScheme.onError,
@@ -95,6 +95,12 @@ class DeleteAccountPage extends ConsumerWidget {
                   disabledBackgroundColor: Theme.of(
                     context,
                   ).colorScheme.error.withAlpha(50),
+                  fixedSize: Size.infinite,
+                  minimumSize: Size(double.infinity, UiSizes.height_50),
+                  padding: EdgeInsets.symmetric(
+                    vertical: UiSizes.height_12,
+                    horizontal: UiSizes.width_16,
+                  ),
                 ),
                 onPressed: deleting.canDelete
                     ? () async {
@@ -123,11 +129,12 @@ class DeleteAccountPage extends ConsumerWidget {
                       )
                     : Text(
                         l10n.iUnderstandDeleteMyAccount,
+                        textAlign: TextAlign.center,
                         style: TextStyle(fontSize: UiSizes.size_16),
                       ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
