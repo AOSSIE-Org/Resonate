@@ -58,7 +58,7 @@ final class ChapterPlayerProvider
   }
 }
 
-String _$chapterPlayerHash() => r'1e2e0378f37255d6c00dcd8f7b4bdcc2b5ffc801';
+String _$chapterPlayerHash() => r'3901ba6a9e4b69b021c19e8bbb4995d1ebc79092';
 
 final class ChapterPlayerFamily extends $Family
     with

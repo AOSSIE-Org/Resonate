@@ -11,18 +11,24 @@ import 'package:resonate/features/stories/viewmodel/chapter_player_notifier.dart
 class _FakeChapterAudio implements ChapterAudio {
   final _position = StreamController<Duration>.broadcast();
   final _playing = StreamController<bool>.broadcast();
+  final _duration = StreamController<Duration?>.broadcast();
 
   String? loadedUrl;
   int playCount = 0;
   int pauseCount = 0;
   int releaseCount = 0;
   final seeks = <Duration>[];
+  Completer<void>? pendingSeek;
+  double _volume = 1.0;
 
   @override
   Stream<Duration> get positionChanges => _position.stream;
 
   @override
   Stream<bool> get playingChanges => _playing.stream;
+
+  @override
+  Stream<Duration?> get durationChanges => _duration.stream;
 
   @override
   Future<void> load(String url) async => loadedUrl = url;
@@ -34,18 +40,33 @@ class _FakeChapterAudio implements ChapterAudio {
   Future<void> pause() async => pauseCount++;
 
   @override
-  Future<void> seek(Duration position) async => seeks.add(position);
+  Future<void> seek(Duration position) async {
+    seeks.add(position);
+    if (pendingSeek != null) {
+      await pendingSeek!.future;
+    }
+  }
 
   @override
   Future<void> release() async => releaseCount++;
+
+  @override
+  double get currentVolume => _volume;
+
+  @override
+  Future<void> setVolume(double volume) async =>
+      _volume = volume.clamp(0.0, 1.0);
 
   void emitPosition(Duration position) => _position.add(position);
 
   void emitPlaying(bool playing) => _playing.add(playing);
 
+  void emitDuration(Duration? duration) => _duration.add(duration);
+
   void dispose() {
     _position.close();
     _playing.close();
+    _duration.close();
   }
 }
 
@@ -160,6 +181,67 @@ void main() {
 
     expect(audio.seeks, [const Duration(seconds: 5)]);
   });
+
+  test('seekForward advances by 15s and clamps to chapter duration', () {
+    final container = makeContainer();
+    final notifier = started(container);
+
+    notifier.onSliderChanged(10000);
+    notifier.seekForward(const Duration(seconds: 15));
+    expect(audio.seeks.last, const Duration(seconds: 25));
+
+    // Chapter duration is 30s in started()
+    notifier.seekForward(const Duration(seconds: 15));
+    expect(audio.seeks.last, const Duration(seconds: 30));
+  });
+
+  test('seekBackward rewinds by 15s and clamps to zero', () {
+    final container = makeContainer();
+    final notifier = started(container);
+
+    notifier.onSliderChanged(20000);
+    notifier.seekBackward(const Duration(seconds: 15));
+    expect(audio.seeks.last, const Duration(seconds: 5));
+
+    notifier.seekBackward(const Duration(seconds: 15));
+    expect(audio.seeks.last, Duration.zero);
+  });
+
+  test(
+    'stale positionChanges during an in-flight seek do not reset sliderProgress',
+    () async {
+      final container = makeContainer();
+      final notifier = started(container);
+      audio.pendingSeek = Completer<void>();
+
+      audio.emitPosition(const Duration(seconds: 5));
+      await Future<void>.delayed(Duration.zero);
+
+      notifier.seekForward();
+      expect(
+        container.read(chapterPlayerProvider('c1')).sliderProgress,
+        20000.0,
+      );
+
+      // Stale position event from before seek completes is ignored
+      audio.emitPosition(const Duration(seconds: 5, milliseconds: 200));
+      await Future<void>.delayed(Duration.zero);
+      expect(
+        container.read(chapterPlayerProvider('c1')).sliderProgress,
+        20000.0,
+      );
+
+      // Tapping +15s again while still seeking advances from 20s -> 30s (clamped)
+      notifier.seekForward();
+      expect(
+        container.read(chapterPlayerProvider('c1')).sliderProgress,
+        30000.0,
+      );
+
+      audio.pendingSeek!.complete();
+      await Future<void>.delayed(Duration.zero);
+    },
+  );
 
   test('disposing the container releases the audio player', () {
     final container = ProviderContainer(
