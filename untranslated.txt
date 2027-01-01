@@ -152,7 +152,10 @@
     "eulaTitle",
     "eulaBody",
     "eulaAgree",
-    "eulaDecline"
+    "eulaDecline",
+    "ratingValue",
+    "skipBackTenSeconds",
+    "skipForwardTenSeconds"
   ],
 
   "gu": [
@@ -337,14 +340,20 @@
     "eulaTitle",
     "eulaBody",
     "eulaAgree",
-    "eulaDecline"
+    "eulaDecline",
+    "ratingValue",
+    "skipBackTenSeconds",
+    "skipForwardTenSeconds"
   ],
 
   "hi": [
     "eulaTitle",
     "eulaBody",
     "eulaAgree",
-    "eulaDecline"
+    "eulaDecline",
+    "ratingValue",
+    "skipBackTenSeconds",
+    "skipForwardTenSeconds"
   ],
 
   "kn": [
@@ -519,7 +528,10 @@
     "eulaTitle",
     "eulaBody",
     "eulaAgree",
-    "eulaDecline"
+    "eulaDecline",
+    "ratingValue",
+    "skipBackTenSeconds",
+    "skipForwardTenSeconds"
   ],
 
   "ml": [
@@ -663,7 +675,10 @@
     "eulaTitle",
     "eulaBody",
     "eulaAgree",
-    "eulaDecline"
+    "eulaDecline",
+    "ratingValue",
+    "skipBackTenSeconds",
+    "skipForwardTenSeconds"
   ],
 
   "mr": [
@@ -807,14 +822,20 @@
     "eulaTitle",
     "eulaBody",
     "eulaAgree",
-    "eulaDecline"
+    "eulaDecline",
+    "ratingValue",
+    "skipBackTenSeconds",
+    "skipForwardTenSeconds"
   ],
 
   "pa": [
     "eulaTitle",
     "eulaBody",
     "eulaAgree",
-    "eulaDecline"
+    "eulaDecline",
+    "ratingValue",
+    "skipBackTenSeconds",
+    "skipForwardTenSeconds"
   ],
 
   "raj": [
@@ -974,7 +995,10 @@
     "eulaTitle",
     "eulaBody",
     "eulaAgree",
-    "eulaDecline"
+    "eulaDecline",
+    "ratingValue",
+    "skipBackTenSeconds",
+    "skipForwardTenSeconds"
   ],
 
   "ta": [
@@ -1125,6 +1149,9 @@
     "eulaTitle",
     "eulaBody",
     "eulaAgree",
-    "eulaDecline"
+    "eulaDecline",
+    "ratingValue",
+    "skipBackTenSeconds",
+    "skipForwardTenSeconds"
   ]
 }
