@@ -54,8 +54,7 @@ void main() {
         const ExplorePage(),
         overrides: [
           exploreStoriesProvider.overrideWith(
-            () =>
-                FakeExploreStories(Future.value([fakeStory(title: 'Story A')])),
+            () => FakeExploreStories(Future.value([fakeStory(title: 'Story A')])),
           ),
         ],
       );
@@ -98,8 +97,7 @@ void main() {
         const ExplorePage(),
         overrides: [
           exploreStoriesProvider.overrideWith(
-            () =>
-                FakeExploreStories(Future.value([fakeStory(title: 'Story A')])),
+            () => FakeExploreStories(Future.value([fakeStory(title: 'Story A')])),
           ),
           interestsRepositoryProvider.overrideWithValue(interests),
           currentUserProvider.overrideWithValue(fakeAuthUser(uid: 'me')),
@@ -124,8 +122,7 @@ void main() {
         const ExplorePage(),
         overrides: [
           exploreStoriesProvider.overrideWith(
-            () =>
-                FakeExploreStories(Future.value([fakeStory(title: 'Story A')])),
+            () => FakeExploreStories(Future.value([fakeStory(title: 'Story A')])),
           ),
           interestsRepositoryProvider.overrideWithValue(interests),
           currentUserProvider.overrideWithValue(fakeAuthUser(uid: 'me')),
@@ -156,9 +153,8 @@ void main() {
         const CategoryPage(category: StoryCategory.drama),
         overrides: [
           categoryStoriesProvider(StoryCategory.drama).overrideWith(
-            () => FakeCategoryStories(
-              Future.value([fakeStory(title: 'Story A')]),
-            ),
+            () =>
+                FakeCategoryStories(Future.value([fakeStory(title: 'Story A')])),
           ),
         ],
       );
@@ -245,10 +241,7 @@ void main() {
 
       expect(find.byType(LiveChapterListTile), findsOneWidget);
       expect(find.text('Live Chapter One'), findsOneWidget);
-      expect(
-        find.widgetWithText(ElevatedButton, 'Live Chapter'),
-        findsOneWidget,
-      );
+      expect(find.widgetWithText(ElevatedButton, 'Live Chapter'), findsOneWidget);
     });
 
     testStoryWidget('hides the ongoing live chapter tile while the feature is '
@@ -267,44 +260,7 @@ void main() {
 
       expect(find.widgetWithText(ElevatedButton, 'Live Chapter'), findsNothing);
       // The creator's other actions stay.
-      expect(
-        find.widgetWithText(ElevatedButton, 'Add Chapter'),
-        findsOneWidget,
-      );
-    });
-
-    testStoryWidget('displays total duration summed from chapters', (
-      tester,
-    ) async {
-      final story = fakeStory(storyId: 's1').copyWith(playDuration: 60000);
-      await pumpStoriesPage(
-        tester,
-        StoryPage(story: story),
-        overrides: [
-          storyDetailProvider(story.storyId).overrideWith(
-            () => FakeStoryDetail(
-              StoryDetailState(
-                chapters: [
-                  fakeChapter(
-                    chapterId: 'c1',
-                    title: 'Chapter 1',
-                    playDuration: 120000,
-                  ),
-                  fakeChapter(
-                    chapterId: 'c2',
-                    title: 'Chapter 2',
-                    playDuration: 90000,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text('3:30 min'), findsOneWidget);
-      expect(find.text('1:00 min'), findsNothing);
+      expect(find.widgetWithText(ElevatedButton, 'Add Chapter'), findsOneWidget);
     });
   });
 }

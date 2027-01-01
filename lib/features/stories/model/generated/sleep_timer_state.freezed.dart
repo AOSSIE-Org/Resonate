@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SleepTimerState {
 
- bool get isActive; Duration get remaining; SleepTimerMode get mode; int get presetMinutes; Duration get customDuration; bool get isFading; bool get endOfChapter; bool get gentleFadeOut;
+ bool get isActive; Duration get remaining; bool get isFading; bool get endOfChapter; bool get gentleFadeOut;
 /// Create a copy of SleepTimerState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $SleepTimerStateCopyWith<SleepTimerState> get copyWith => _$SleepTimerStateCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SleepTimerState&&(identical(other.isActive, isActive) || other.isActive == isActive)&&(identical(other.remaining, remaining) || other.remaining == remaining)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.presetMinutes, presetMinutes) || other.presetMinutes == presetMinutes)&&(identical(other.customDuration, customDuration) || other.customDuration == customDuration)&&(identical(other.isFading, isFading) || other.isFading == isFading)&&(identical(other.endOfChapter, endOfChapter) || other.endOfChapter == endOfChapter)&&(identical(other.gentleFadeOut, gentleFadeOut) || other.gentleFadeOut == gentleFadeOut));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SleepTimerState&&(identical(other.isActive, isActive) || other.isActive == isActive)&&(identical(other.remaining, remaining) || other.remaining == remaining)&&(identical(other.isFading, isFading) || other.isFading == isFading)&&(identical(other.endOfChapter, endOfChapter) || other.endOfChapter == endOfChapter)&&(identical(other.gentleFadeOut, gentleFadeOut) || other.gentleFadeOut == gentleFadeOut));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,isActive,remaining,mode,presetMinutes,customDuration,isFading,endOfChapter,gentleFadeOut);
+int get hashCode => Object.hash(runtimeType,isActive,remaining,isFading,endOfChapter,gentleFadeOut);
 
 @override
 String toString() {
-  return 'SleepTimerState(isActive: $isActive, remaining: $remaining, mode: $mode, presetMinutes: $presetMinutes, customDuration: $customDuration, isFading: $isFading, endOfChapter: $endOfChapter, gentleFadeOut: $gentleFadeOut)';
+  return 'SleepTimerState(isActive: $isActive, remaining: $remaining, isFading: $isFading, endOfChapter: $endOfChapter, gentleFadeOut: $gentleFadeOut)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $SleepTimerStateCopyWith<$Res>  {
   factory $SleepTimerStateCopyWith(SleepTimerState value, $Res Function(SleepTimerState) _then) = _$SleepTimerStateCopyWithImpl;
 @useResult
 $Res call({
- bool isActive, Duration remaining, SleepTimerMode mode, int presetMinutes, Duration customDuration, bool isFading, bool endOfChapter, bool gentleFadeOut
+ bool isActive, Duration remaining, bool isFading, bool endOfChapter, bool gentleFadeOut
 });
 
 
@@ -62,13 +62,10 @@ class _$SleepTimerStateCopyWithImpl<$Res>
 
 /// Create a copy of SleepTimerState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? isActive = null,Object? remaining = null,Object? mode = null,Object? presetMinutes = null,Object? customDuration = null,Object? isFading = null,Object? endOfChapter = null,Object? gentleFadeOut = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? isActive = null,Object? remaining = null,Object? isFading = null,Object? endOfChapter = null,Object? gentleFadeOut = null,}) {
   return _then(_self.copyWith(
 isActive: null == isActive ? _self.isActive : isActive // ignore: cast_nullable_to_non_nullable
 as bool,remaining: null == remaining ? _self.remaining : remaining // ignore: cast_nullable_to_non_nullable
-as Duration,mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
-as SleepTimerMode,presetMinutes: null == presetMinutes ? _self.presetMinutes : presetMinutes // ignore: cast_nullable_to_non_nullable
-as int,customDuration: null == customDuration ? _self.customDuration : customDuration // ignore: cast_nullable_to_non_nullable
 as Duration,isFading: null == isFading ? _self.isFading : isFading // ignore: cast_nullable_to_non_nullable
 as bool,endOfChapter: null == endOfChapter ? _self.endOfChapter : endOfChapter // ignore: cast_nullable_to_non_nullable
 as bool,gentleFadeOut: null == gentleFadeOut ? _self.gentleFadeOut : gentleFadeOut // ignore: cast_nullable_to_non_nullable
@@ -157,10 +154,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool isActive,  Duration remaining,  SleepTimerMode mode,  int presetMinutes,  Duration customDuration,  bool isFading,  bool endOfChapter,  bool gentleFadeOut)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool isActive,  Duration remaining,  bool isFading,  bool endOfChapter,  bool gentleFadeOut)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SleepTimerState() when $default != null:
-return $default(_that.isActive,_that.remaining,_that.mode,_that.presetMinutes,_that.customDuration,_that.isFading,_that.endOfChapter,_that.gentleFadeOut);case _:
+return $default(_that.isActive,_that.remaining,_that.isFading,_that.endOfChapter,_that.gentleFadeOut);case _:
   return orElse();
 
 }
@@ -178,10 +175,10 @@ return $default(_that.isActive,_that.remaining,_that.mode,_that.presetMinutes,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool isActive,  Duration remaining,  SleepTimerMode mode,  int presetMinutes,  Duration customDuration,  bool isFading,  bool endOfChapter,  bool gentleFadeOut)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool isActive,  Duration remaining,  bool isFading,  bool endOfChapter,  bool gentleFadeOut)  $default,) {final _that = this;
 switch (_that) {
 case _SleepTimerState():
-return $default(_that.isActive,_that.remaining,_that.mode,_that.presetMinutes,_that.customDuration,_that.isFading,_that.endOfChapter,_that.gentleFadeOut);case _:
+return $default(_that.isActive,_that.remaining,_that.isFading,_that.endOfChapter,_that.gentleFadeOut);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -198,10 +195,10 @@ return $default(_that.isActive,_that.remaining,_that.mode,_that.presetMinutes,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool isActive,  Duration remaining,  SleepTimerMode mode,  int presetMinutes,  Duration customDuration,  bool isFading,  bool endOfChapter,  bool gentleFadeOut)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool isActive,  Duration remaining,  bool isFading,  bool endOfChapter,  bool gentleFadeOut)?  $default,) {final _that = this;
 switch (_that) {
 case _SleepTimerState() when $default != null:
-return $default(_that.isActive,_that.remaining,_that.mode,_that.presetMinutes,_that.customDuration,_that.isFading,_that.endOfChapter,_that.gentleFadeOut);case _:
+return $default(_that.isActive,_that.remaining,_that.isFading,_that.endOfChapter,_that.gentleFadeOut);case _:
   return null;
 
 }
@@ -213,14 +210,11 @@ return $default(_that.isActive,_that.remaining,_that.mode,_that.presetMinutes,_t
 
 
 class _SleepTimerState implements SleepTimerState {
-  const _SleepTimerState({this.isActive = false, this.remaining = Duration.zero, this.mode = SleepTimerMode.preset, this.presetMinutes = 0, this.customDuration = Duration.zero, this.isFading = false, this.endOfChapter = false, this.gentleFadeOut = true});
+  const _SleepTimerState({this.isActive = false, this.remaining = Duration.zero, this.isFading = false, this.endOfChapter = false, this.gentleFadeOut = true});
   
 
 @override@JsonKey() final  bool isActive;
 @override@JsonKey() final  Duration remaining;
-@override@JsonKey() final  SleepTimerMode mode;
-@override@JsonKey() final  int presetMinutes;
-@override@JsonKey() final  Duration customDuration;
 @override@JsonKey() final  bool isFading;
 @override@JsonKey() final  bool endOfChapter;
 @override@JsonKey() final  bool gentleFadeOut;
@@ -235,16 +229,16 @@ _$SleepTimerStateCopyWith<_SleepTimerState> get copyWith => __$SleepTimerStateCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SleepTimerState&&(identical(other.isActive, isActive) || other.isActive == isActive)&&(identical(other.remaining, remaining) || other.remaining == remaining)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.presetMinutes, presetMinutes) || other.presetMinutes == presetMinutes)&&(identical(other.customDuration, customDuration) || other.customDuration == customDuration)&&(identical(other.isFading, isFading) || other.isFading == isFading)&&(identical(other.endOfChapter, endOfChapter) || other.endOfChapter == endOfChapter)&&(identical(other.gentleFadeOut, gentleFadeOut) || other.gentleFadeOut == gentleFadeOut));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SleepTimerState&&(identical(other.isActive, isActive) || other.isActive == isActive)&&(identical(other.remaining, remaining) || other.remaining == remaining)&&(identical(other.isFading, isFading) || other.isFading == isFading)&&(identical(other.endOfChapter, endOfChapter) || other.endOfChapter == endOfChapter)&&(identical(other.gentleFadeOut, gentleFadeOut) || other.gentleFadeOut == gentleFadeOut));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,isActive,remaining,mode,presetMinutes,customDuration,isFading,endOfChapter,gentleFadeOut);
+int get hashCode => Object.hash(runtimeType,isActive,remaining,isFading,endOfChapter,gentleFadeOut);
 
 @override
 String toString() {
-  return 'SleepTimerState(isActive: $isActive, remaining: $remaining, mode: $mode, presetMinutes: $presetMinutes, customDuration: $customDuration, isFading: $isFading, endOfChapter: $endOfChapter, gentleFadeOut: $gentleFadeOut)';
+  return 'SleepTimerState(isActive: $isActive, remaining: $remaining, isFading: $isFading, endOfChapter: $endOfChapter, gentleFadeOut: $gentleFadeOut)';
 }
 
 
@@ -255,7 +249,7 @@ abstract mixin class _$SleepTimerStateCopyWith<$Res> implements $SleepTimerState
   factory _$SleepTimerStateCopyWith(_SleepTimerState value, $Res Function(_SleepTimerState) _then) = __$SleepTimerStateCopyWithImpl;
 @override @useResult
 $Res call({
- bool isActive, Duration remaining, SleepTimerMode mode, int presetMinutes, Duration customDuration, bool isFading, bool endOfChapter, bool gentleFadeOut
+ bool isActive, Duration remaining, bool isFading, bool endOfChapter, bool gentleFadeOut
 });
 
 
@@ -272,13 +266,10 @@ class __$SleepTimerStateCopyWithImpl<$Res>
 
 /// Create a copy of SleepTimerState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? isActive = null,Object? remaining = null,Object? mode = null,Object? presetMinutes = null,Object? customDuration = null,Object? isFading = null,Object? endOfChapter = null,Object? gentleFadeOut = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? isActive = null,Object? remaining = null,Object? isFading = null,Object? endOfChapter = null,Object? gentleFadeOut = null,}) {
   return _then(_SleepTimerState(
 isActive: null == isActive ? _self.isActive : isActive // ignore: cast_nullable_to_non_nullable
 as bool,remaining: null == remaining ? _self.remaining : remaining // ignore: cast_nullable_to_non_nullable
-as Duration,mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
-as SleepTimerMode,presetMinutes: null == presetMinutes ? _self.presetMinutes : presetMinutes // ignore: cast_nullable_to_non_nullable
-as int,customDuration: null == customDuration ? _self.customDuration : customDuration // ignore: cast_nullable_to_non_nullable
 as Duration,isFading: null == isFading ? _self.isFading : isFading // ignore: cast_nullable_to_non_nullable
 as bool,endOfChapter: null == endOfChapter ? _self.endOfChapter : endOfChapter // ignore: cast_nullable_to_non_nullable
 as bool,gentleFadeOut: null == gentleFadeOut ? _self.gentleFadeOut : gentleFadeOut // ignore: cast_nullable_to_non_nullable

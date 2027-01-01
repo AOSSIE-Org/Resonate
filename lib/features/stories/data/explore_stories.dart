@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'generated/explore_stories.g.dart';
 
+
 @Riverpod(keepAlive: true)
 class ExploreStories extends _$ExploreStories {
   @override
@@ -13,7 +14,7 @@ class ExploreStories extends _$ExploreStories {
     _loadRecommended();
     return const ExploreState();
   }
-
+  
   Future<void> _loadRecommended() async {
     final uid = ref.read(requireUserProvider).uid;
     final result = await AsyncValue.guard(
@@ -29,9 +30,7 @@ class ExploreStories extends _$ExploreStories {
 
   Future<void> search(String query) async {
     final uid = ref.read(requireUserProvider).uid;
-    final results = await ref
-        .read(storiesRepositoryProvider)
-        .search(query, uid);
+    final results = await ref.read(storiesRepositoryProvider).search(query, uid);
     if (ref.mounted) state = state.copyWith(searchResults: results);
   }
 

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:resonate/features/stories/data/chapter_playback_progress.dart';
 import 'package:resonate/features/stories/model/sleep_timer_state.dart';
 import 'package:resonate/features/stories/viewmodel/sleep_timer_notifier.dart';
 import 'package:resonate/l10n/app_localizations.dart';
@@ -17,20 +16,22 @@ String formatSleepTimerCountdown(Duration duration) {
   return '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
 }
 
-String _formatHumanDuration(Duration duration) {
+String _formatHumanDuration(Duration duration, AppLocalizations l10n) {
   final totalSeconds = duration.isNegative ? 0 : duration.inSeconds;
   final hours = totalSeconds ~/ 3600;
   final minutes = (totalSeconds % 3600) ~/ 60;
   final seconds = totalSeconds % 60;
   if (hours > 0) {
-    return minutes > 0 ? '${hours}h ${minutes}m' : '${hours}h';
+    return minutes > 0
+        ? l10n.sleepTimerDurationHoursMinutes(hours, minutes)
+        : l10n.sleepTimerDurationHours(hours);
   }
   if (minutes > 0) {
     return seconds > 0 && minutes < 20
-        ? '${minutes}m ${seconds}s'
-        : '$minutes min';
+        ? l10n.sleepTimerDurationMinutesSeconds(minutes, seconds)
+        : l10n.sleepTimerDurationMinutes(minutes);
   }
-  return '${seconds}s';
+  return l10n.sleepTimerDurationSeconds(seconds);
 }
 
 class SleepTimerButton extends ConsumerWidget {
@@ -523,22 +524,23 @@ class _TimerSetupContentState extends ConsumerState<_TimerSetupContent> {
     final scheme = widget.scheme;
     final l10n = widget.l10n;
 
-    final snapshot = ref.watch(
-      chapterPlaybackProgressProvider(widget.chapterId),
+    final chapterRemaining = ref.watch(
+      chapterRemainingDurationProvider(widget.chapterId),
     );
-    final chapterDuration = snapshot.duration;
-    final chapterPosition = snapshot.position;
-    final chapterRemaining = chapterDuration > chapterPosition
-        ? chapterDuration - chapterPosition
-        : Duration.zero;
 
     final String headlineText;
     if (_selectedMode == SleepTimerMode.endOfChapter) {
       headlineText = l10n.sleepTimerEndOfChapter;
     } else if (_selectedMode == SleepTimerMode.preset) {
-      headlineText = _formatHumanDuration(Duration(minutes: _selectedPreset));
+      headlineText = _formatHumanDuration(
+        Duration(minutes: _selectedPreset),
+        l10n,
+      );
     } else {
-      headlineText = _formatHumanDuration(Duration(minutes: _customMinutes));
+      headlineText = _formatHumanDuration(
+        Duration(minutes: _customMinutes),
+        l10n,
+      );
     }
 
     return Column(
@@ -598,7 +600,9 @@ class _TimerSetupContentState extends ConsumerState<_TimerSetupContent> {
         _EndOfChapterCard(
           selected: _selectedMode == SleepTimerMode.endOfChapter,
           remainingText: chapterRemaining > Duration.zero
-              ? l10n.sleepTimerLeft(_formatHumanDuration(chapterRemaining))
+              ? l10n.sleepTimerLeft(
+                  _formatHumanDuration(chapterRemaining, l10n),
+                )
               : null,
           onTap: () => setState(() {
             _selectedMode = SleepTimerMode.endOfChapter;
@@ -715,17 +719,16 @@ class _TimerSetupContentState extends ConsumerState<_TimerSetupContent> {
   };
 
   void _applyTimer() {
-    final customDuration = _selectedMode == SleepTimerMode.custom
-        ? Duration(minutes: _customMinutes)
-        : Duration.zero;
+    final isEndOfChapter = _selectedMode == SleepTimerMode.endOfChapter;
+    final duration = switch (_selectedMode) {
+      SleepTimerMode.preset => Duration(minutes: _selectedPreset),
+      SleepTimerMode.custom => Duration(minutes: _customMinutes),
+      SleepTimerMode.endOfChapter => Duration.zero,
+    };
 
     widget.notifier.start(
-      mode: _selectedMode,
-      presetMinutes: _selectedMode == SleepTimerMode.preset
-          ? _selectedPreset
-          : 0,
-      customDuration: customDuration,
-      endOfChapter: _selectedMode == SleepTimerMode.endOfChapter,
+      duration,
+      endOfChapter: isEndOfChapter,
       gentleFadeOut: _gentleFadeOut,
     );
     Navigator.of(context).pop();

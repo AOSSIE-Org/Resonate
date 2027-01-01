@@ -75,7 +75,7 @@ class ThemeScreen extends ConsumerWidget {
                   child: Icon(
                     iconData,
                     size: UiSizes.size_25,
-                    color: theme.onPrimaryColor,
+                    color: Colors.white,
                   ),
                 ),
                 trailing: TileTrailing(

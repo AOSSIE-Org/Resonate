@@ -1901,6 +1901,31 @@ class AppLocalizationsPa extends AppLocalizations {
   }
 
   @override
+  String sleepTimerDurationHours(int hours) {
+    return '${hours}h';
+  }
+
+  @override
+  String sleepTimerDurationHoursMinutes(int hours, int minutes) {
+    return '${hours}h ${minutes}m';
+  }
+
+  @override
+  String sleepTimerDurationMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String sleepTimerDurationMinutesSeconds(int minutes, int seconds) {
+    return '${minutes}m ${seconds}s';
+  }
+
+  @override
+  String sleepTimerDurationSeconds(int seconds) {
+    return '${seconds}s';
+  }
+
+  @override
   String get sleepTimerMinRange => '1 min';
 
   @override

@@ -20,7 +20,6 @@ class ChapterPlayer extends _$ChapterPlayer {
 
   LyricController get lyricController => _lyricController;
   Duration get chapterDuration => _chapterDuration;
-  ChapterAudio? get audio => _audio;
   Duration get currentPosition =>
       Duration(milliseconds: state.sliderProgress.toInt());
 
@@ -47,7 +46,7 @@ class ChapterPlayer extends _$ChapterPlayer {
         .setDuration(duration);
     _lyricController.load(lyrics);
 
-    final audio = ref.watch(chapterAudioForChapterProvider(chapterId));
+    final audio = ref.read(chapterAudioForChapterProvider(chapterId));
     _audio = audio;
     unawaited(audio.load(audioUrl));
 

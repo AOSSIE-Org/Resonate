@@ -165,10 +165,6 @@ class _StoryPageState extends ConsumerState<StoryPage> {
   Widget _header(BuildContext context, Story story, StoryDetailState detail) {
     final l10n = AppLocalizations.of(context)!;
     final tint = story.tintColor;
-    final totalPlayDuration = detail.chapters.fold<int>(
-      0,
-      (sum, chapter) => sum + chapter.playDuration,
-    );
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -243,18 +239,22 @@ class _StoryPageState extends ConsumerState<StoryPage> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: Theme.of(context).textTheme.bodyLarge!
-                                  .copyWith(fontSize: UiSizes.size_16),
+                                  .copyWith(
+                                    fontSize: UiSizes.size_16,
+                                  ),
                             ),
                           ),
                           SizedBox(width: UiSizes.width_16),
                           Flexible(
                             child: Text(
-                              formatChapterLength(totalPlayDuration, l10n),
+                              formatChapterLength(story.playDuration, l10n),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               textAlign: TextAlign.end,
                               style: Theme.of(context).textTheme.bodyLarge!
-                                  .copyWith(fontSize: UiSizes.size_16),
+                                  .copyWith(
+                                    fontSize: UiSizes.size_16,
+                                  ),
                             ),
                           ),
                         ],
@@ -265,7 +265,9 @@ class _StoryPageState extends ConsumerState<StoryPage> {
                           Text(
                             l10n.by,
                             style: Theme.of(context).textTheme.bodyLarge!
-                                .copyWith(fontSize: UiSizes.size_16),
+                                .copyWith(
+                                  fontSize: UiSizes.size_16,
+                                ),
                           ),
                           SizedBox(width: UiSizes.width_16),
                           CircleAvatar(
@@ -281,7 +283,9 @@ class _StoryPageState extends ConsumerState<StoryPage> {
                               overflow: TextOverflow.ellipsis,
                               maxLines: 1,
                               style: Theme.of(context).textTheme.bodyLarge!
-                                  .copyWith(fontSize: UiSizes.size_16),
+                                  .copyWith(
+                                    fontSize: UiSizes.size_16,
+                                  ),
                             ),
                           ),
                         ],

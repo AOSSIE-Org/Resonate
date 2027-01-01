@@ -33,7 +33,7 @@ class RatingSheet extends ConsumerWidget {
               l10n.rateYourExperience,
               style: Theme.of(context).textTheme.headlineMedium,
             ),
-            Text(l10n.ratingValue(pairRating.toStringAsFixed(1))),
+            Text('Rating: ${pairRating.toStringAsFixed(1)}/5.0'),
             AnimatedRatingStars(
               onChanged: (double rating) {
                 ref.read(pairChatProvider.notifier).setPairRating(rating);

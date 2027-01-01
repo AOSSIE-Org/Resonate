@@ -2562,6 +2562,57 @@
             }
         }
     },
+    "sleepTimerDurationHours": "{hours}h",
+    "@sleepTimerDurationHours": {
+        "description": "Compact hour-only duration label for the sleep timer.",
+        "placeholders": {
+            "hours": {
+                "type": "int"
+            }
+        }
+    },
+    "sleepTimerDurationHoursMinutes": "{hours}h {minutes}m",
+    "@sleepTimerDurationHoursMinutes": {
+        "description": "Compact hours and minutes duration label for the sleep timer.",
+        "placeholders": {
+            "hours": {
+                "type": "int"
+            },
+            "minutes": {
+                "type": "int"
+            }
+        }
+    },
+    "sleepTimerDurationMinutes": "{minutes} min",
+    "@sleepTimerDurationMinutes": {
+        "description": "Minutes duration label for the sleep timer.",
+        "placeholders": {
+            "minutes": {
+                "type": "int"
+            }
+        }
+    },
+    "sleepTimerDurationMinutesSeconds": "{minutes}m {seconds}s",
+    "@sleepTimerDurationMinutesSeconds": {
+        "description": "Compact minutes and seconds duration label for the sleep timer.",
+        "placeholders": {
+            "minutes": {
+                "type": "int"
+            },
+            "seconds": {
+                "type": "int"
+            }
+        }
+    },
+    "sleepTimerDurationSeconds": "{seconds}s",
+    "@sleepTimerDurationSeconds": {
+        "description": "Compact seconds duration label for the sleep timer.",
+        "placeholders": {
+            "seconds": {
+                "type": "int"
+            }
+        }
+    },
     "sleepTimerMinRange": "1 min",
     "@sleepTimerMinRange": {
         "description": "Minimum duration label on the sleep timer slider."

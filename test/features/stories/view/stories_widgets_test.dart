@@ -49,9 +49,7 @@ void main() {
       expect(find.byIcon(Icons.favorite), findsOneWidget);
     });
 
-    testStoryWidget('tapping toggles to liked and reports true', (
-      tester,
-    ) async {
+    testStoryWidget('tapping toggles to liked and reports true', (tester) async {
       bool? reported;
       await tester.pumpWidget(
         storiesTestApp(
@@ -96,9 +94,7 @@ void main() {
         coverImageUrl: 'http://example.com/cover.png',
         playDuration: 65000, // 1:05
       );
-      await tester.pumpWidget(
-        storiesTestApp(ChapterListTile(chapter: chapter)),
-      );
+      await tester.pumpWidget(storiesTestApp(ChapterListTile(chapter: chapter)));
       await tester.pump();
 
       expect(find.text('My Chapter'), findsOneWidget);
@@ -129,9 +125,7 @@ void main() {
   });
 
   group('FilteredListTile', () {
-    testStoryWidget('story variant shows the title and creator', (
-      tester,
-    ) async {
+    testStoryWidget('story variant shows the title and creator', (tester) async {
       final story = fakeStory(title: 'Story A', creatorName: 'Creator Name');
       await tester.pumpWidget(
         storiesTestApp(FilteredListTile(story: story, isStory: true)),

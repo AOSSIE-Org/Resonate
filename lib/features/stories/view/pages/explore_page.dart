@@ -72,7 +72,9 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
-    final interestFilterIsActive = ref.watch(interestFilterProvider).isActive;
+    final interestFilterIsActive = ref
+        .watch(interestFilterProvider)
+        .isActive;
 
     return PopScope(
       canPop: _searchBarIsEmpty,

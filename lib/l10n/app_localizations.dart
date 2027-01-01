@@ -3473,6 +3473,36 @@ abstract class AppLocalizations {
   /// **'{time} left'**
   String sleepTimerLeft(String time);
 
+  /// Compact hour-only duration label for the sleep timer.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h'**
+  String sleepTimerDurationHours(int hours);
+
+  /// Compact hours and minutes duration label for the sleep timer.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h {minutes}m'**
+  String sleepTimerDurationHoursMinutes(int hours, int minutes);
+
+  /// Minutes duration label for the sleep timer.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String sleepTimerDurationMinutes(int minutes);
+
+  /// Compact minutes and seconds duration label for the sleep timer.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}m {seconds}s'**
+  String sleepTimerDurationMinutesSeconds(int minutes, int seconds);
+
+  /// Compact seconds duration label for the sleep timer.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds}s'**
+  String sleepTimerDurationSeconds(int seconds);
+
   /// Minimum duration label on the sleep timer slider.
   ///
   /// In en, this message translates to:

@@ -22,7 +22,8 @@ class LiveChapterAttendeeBlock extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final isAuthor = ref.watch(liveChapterProvider).model?.authorUid == user.id;
+    final isAuthor =
+        ref.watch(liveChapterProvider).model?.authorUid == user.id;
     final name = user.name ?? '';
 
     return GestureDetector(

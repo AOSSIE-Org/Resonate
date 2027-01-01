@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 
 import 'package:flutter/foundation.dart';
 import 'package:resonate/features/stories/data/chapter_playback_progress.dart';
@@ -7,6 +8,16 @@ import 'package:resonate/features/stories/model/sleep_timer_state.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'generated/sleep_timer_notifier.g.dart';
+
+/// Exposes the remaining playback duration for [chapterId] to the view layer
+/// without requiring views to import `data/` providers directly.
+@riverpod
+Duration chapterRemainingDuration(Ref ref, String chapterId) {
+  final snapshot = ref.watch(chapterPlaybackProgressProvider(chapterId));
+  return snapshot.duration > snapshot.position
+      ? snapshot.duration - snapshot.position
+      : Duration.zero;
+}
 
 const int kSleepTimerFadeSeconds = 60;
 const Duration _kFadeWindow = Duration(seconds: kSleepTimerFadeSeconds);
@@ -37,11 +48,7 @@ class SleepTimer extends _$SleepTimer {
   ChapterAudio? _resolveAudio() {
     if (_audio != null) return _audio;
     if (_isDisposed) return null;
-    try {
-      _audio = ref.read(chapterAudioForChapterProvider(_chapterId));
-    } catch (_) {
-      // Provider may not be initialized in isolated tests.
-    }
+    _audio = ref.read(chapterAudioForChapterProvider(_chapterId));
     return _audio;
   }
 
@@ -86,8 +93,12 @@ class SleepTimer extends _$SleepTimer {
   Future<void> _restoreVolumeFor(ChapterAudio audio) async {
     try {
       await audio.setVolume(_originalVolume);
-    } catch (_) {
-      // Ignore errors during disposal
+    } catch (e, stackTrace) {
+      log(
+        'Failed to restore playback volume',
+        error: e,
+        stackTrace: stackTrace,
+      );
     }
   }
 
@@ -98,12 +109,11 @@ class SleepTimer extends _$SleepTimer {
     }
   }
 
-  /// Starts the sleep timer with the given mode and duration.
-  Future<void> start({
-    required SleepTimerMode mode,
-    int presetMinutes = 0,
-    Duration customDuration = Duration.zero,
-    required bool endOfChapter,
+  /// Starts the sleep timer for [duration], or until chapter end when
+  /// [endOfChapter] is true.
+  Future<void> start(
+    Duration duration, {
+    bool endOfChapter = false,
     bool gentleFadeOut = true,
   }) async {
     if (_isDisposed) return;
@@ -116,17 +126,15 @@ class SleepTimer extends _$SleepTimer {
     }
 
     Duration initialRemaining;
-    if (mode == SleepTimerMode.endOfChapter) {
+    if (endOfChapter) {
       final snapshot = ref.read(chapterPlaybackProgressProvider(_chapterId));
       final position = snapshot.position;
-      final duration = snapshot.duration;
-      initialRemaining = duration > position
-          ? duration - position
+      final chapterDuration = snapshot.duration;
+      initialRemaining = chapterDuration > position
+          ? chapterDuration - position
           : Duration.zero;
-    } else if (mode == SleepTimerMode.preset) {
-      initialRemaining = Duration(minutes: presetMinutes);
     } else {
-      initialRemaining = customDuration;
+      initialRemaining = duration;
     }
 
     // Capture current volume before starting
@@ -138,9 +146,6 @@ class SleepTimer extends _$SleepTimer {
     state = state.copyWith(
       isActive: true,
       remaining: initialRemaining,
-      mode: mode,
-      presetMinutes: presetMinutes,
-      customDuration: customDuration,
       endOfChapter: endOfChapter,
       gentleFadeOut: gentleFadeOut,
       isFading: false,
@@ -281,7 +286,8 @@ class SleepTimer extends _$SleepTimer {
           _onFadeComplete();
         }
       });
-    } catch (e) {
+    } catch (e, stackTrace) {
+      log('Sleep timer fade-out failed', error: e, stackTrace: stackTrace);
       _onFadeComplete();
     }
   }

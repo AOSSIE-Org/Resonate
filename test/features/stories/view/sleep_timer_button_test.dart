@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:resonate/features/stories/data/chapter_playback_progress.dart';
 import 'package:resonate/features/stories/model/chapter_player_state.dart';
 import 'package:resonate/features/stories/model/sleep_timer_state.dart';
 import 'package:resonate/features/stories/view/pages/chapter_play_page.dart';
@@ -30,9 +29,7 @@ class _FakeSleepTimer extends SleepTimer {
   _FakeSleepTimer(this._initialState);
 
   final SleepTimerState _initialState;
-  SleepTimerMode? lastStartedMode;
-  int? lastPresetMinutes;
-  Duration? lastCustomDuration;
+  Duration? lastStartedDuration;
   bool? lastEndOfChapter;
   bool? lastGentleFadeOut;
   int cancelCount = 0;
@@ -42,26 +39,17 @@ class _FakeSleepTimer extends SleepTimer {
   SleepTimerState build(String chapterId) => _initialState;
 
   @override
-  Future<void> start({
-    required SleepTimerMode mode,
-    int presetMinutes = 0,
-    Duration customDuration = Duration.zero,
-    required bool endOfChapter,
+  Future<void> start(
+    Duration duration, {
+    bool endOfChapter = false,
     bool gentleFadeOut = true,
   }) async {
-    lastStartedMode = mode;
-    lastPresetMinutes = presetMinutes;
-    lastCustomDuration = customDuration;
+    lastStartedDuration = duration;
     lastEndOfChapter = endOfChapter;
     lastGentleFadeOut = gentleFadeOut;
     state = state.copyWith(
       isActive: true,
-      remaining: mode == SleepTimerMode.preset
-          ? Duration(minutes: presetMinutes)
-          : customDuration,
-      mode: mode,
-      presetMinutes: presetMinutes,
-      customDuration: customDuration,
+      remaining: duration,
       endOfChapter: endOfChapter,
       gentleFadeOut: gentleFadeOut,
     );
@@ -176,10 +164,9 @@ void main() {
         const Center(child: SleepTimerButton(chapterId: 'c1')),
         overrides: [
           sleepTimerProvider('c1').overrideWith(() => sleepTimer),
-          chapterPlaybackProgressProvider('c1').overrideWithValue((
-            position: const Duration(minutes: 7, seconds: 20),
-            duration: const Duration(minutes: 20),
-          )),
+          chapterRemainingDurationProvider(
+            'c1',
+          ).overrideWithValue(const Duration(minutes: 12, seconds: 40)),
         ],
       );
       await tester.pump();
@@ -209,8 +196,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(sleepTimer.lastStartedMode, SleepTimerMode.preset);
-      expect(sleepTimer.lastPresetMinutes, 45);
+      expect(sleepTimer.lastStartedDuration, const Duration(minutes: 45));
+      expect(sleepTimer.lastEndOfChapter, isFalse);
       expect(sleepTimer.lastGentleFadeOut, isTrue);
     },
   );

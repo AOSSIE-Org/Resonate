@@ -418,6 +418,7 @@ class _ModeChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final lightTheme = Theme.of(context).brightness == Brightness.light;
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -436,7 +437,9 @@ class _ModeChip extends StatelessWidget {
           label,
           style: TextStyle(
             fontSize: UiSizes.size_14,
-            color: active ? scheme.onPrimary : scheme.onSurface,
+            color: lightTheme
+                ? (active ? Colors.white : Colors.black)
+                : Colors.white,
           ),
         ),
       ),

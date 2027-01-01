@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:resonate/features/stories/data/chapter_playback_progress.dart';
 import 'package:resonate/features/stories/data/services/chapter_audio.dart';
-import 'package:resonate/features/stories/model/sleep_timer_state.dart';
 import 'package:resonate/features/stories/viewmodel/sleep_timer_notifier.dart';
 
 class _FakeChapterAudio implements ChapterAudio {
@@ -88,11 +87,7 @@ void main() {
 
     final notifier = container.read(sleepTimerProvider('c1').notifier)
       ..nowProvider = tester.binding.clock.now;
-    await notifier.start(
-      mode: SleepTimerMode.preset,
-      presetMinutes: 2,
-      endOfChapter: false,
-    );
+    await notifier.start(const Duration(minutes: 2));
 
     expect(sub.read().isActive, isTrue);
     expect(sub.read().remaining, const Duration(minutes: 2));
@@ -117,11 +112,7 @@ void main() {
 
       final notifier = container.read(sleepTimerProvider('c1').notifier)
         ..nowProvider = tester.binding.clock.now;
-      await notifier.start(
-        mode: SleepTimerMode.custom,
-        customDuration: const Duration(seconds: 70),
-        endOfChapter: false,
-      );
+      await notifier.start(const Duration(seconds: 70));
 
       // Elapse 10 seconds -> hits 60s remaining, fade-out begins
       await tester.pump(const Duration(seconds: 10));
@@ -156,11 +147,7 @@ void main() {
 
     final notifier = container.read(sleepTimerProvider('c1').notifier)
       ..nowProvider = tester.binding.clock.now;
-    await notifier.start(
-      mode: SleepTimerMode.custom,
-      customDuration: const Duration(seconds: 30),
-      endOfChapter: false,
-    );
+    await notifier.start(const Duration(seconds: 30));
 
     await tester.pump(const Duration(seconds: 20));
     expect(sub.read().isFading, isTrue);
@@ -181,11 +168,7 @@ void main() {
 
       final notifier = container.read(sleepTimerProvider('c1').notifier)
         ..nowProvider = tester.binding.clock.now;
-      await notifier.start(
-        mode: SleepTimerMode.custom,
-        customDuration: const Duration(seconds: 30),
-        endOfChapter: false,
-      );
+      await notifier.start(const Duration(seconds: 30));
 
       await tester.pump(const Duration(seconds: 10));
       expect(sub.read().isFading, isTrue);
@@ -214,11 +197,7 @@ void main() {
 
     final notifier = container.read(sleepTimerProvider('c1').notifier)
       ..nowProvider = () => fakeNow;
-    await notifier.start(
-      mode: SleepTimerMode.preset,
-      presetMinutes: 2,
-      endOfChapter: false,
-    );
+    await notifier.start(const Duration(minutes: 2));
 
     // Simulate 45 seconds passing while app was backgrounded, then 1 tick
     fakeNow = fakeNow.add(const Duration(seconds: 45));
@@ -239,11 +218,7 @@ void main() {
 
       final notifier = container.read(sleepTimerProvider('c1').notifier)
         ..nowProvider = tester.binding.clock.now;
-      await notifier.start(
-        mode: SleepTimerMode.custom,
-        customDuration: const Duration(seconds: 30),
-        endOfChapter: false,
-      );
+      await notifier.start(const Duration(seconds: 30));
 
       expect(sub.read().isFading, isTrue);
 
@@ -270,7 +245,7 @@ void main() {
     final sub = container.listen(sleepTimerProvider('c1'), (_, _) {});
 
     final notifier = container.read(sleepTimerProvider('c1').notifier);
-    await notifier.start(mode: SleepTimerMode.endOfChapter, endOfChapter: true);
+    await notifier.start(Duration.zero, endOfChapter: true);
 
     expect(sub.read().remaining, const Duration(minutes: 1, seconds: 30));
 
@@ -297,21 +272,13 @@ void main() {
 
     final notifier = container.read(sleepTimerProvider('c1').notifier)
       ..nowProvider = tester.binding.clock.now;
-    await notifier.start(
-      mode: SleepTimerMode.custom,
-      customDuration: const Duration(seconds: 30),
-      endOfChapter: false,
-    );
+    await notifier.start(const Duration(seconds: 30));
 
     await tester.pump(const Duration(seconds: 15));
     expect(sub.read().isFading, isTrue);
     expect(audio.currentVolume, lessThan(0.5));
 
-    await notifier.start(
-      mode: SleepTimerMode.preset,
-      presetMinutes: 5,
-      endOfChapter: false,
-    );
+    await notifier.start(const Duration(minutes: 5));
 
     expect(sub.read().isFading, isFalse);
     expect(audio.currentVolume, 0.9);
@@ -335,10 +302,7 @@ void main() {
       });
 
       final notifier = container.read(sleepTimerProvider('c1').notifier);
-      await notifier.start(
-        mode: SleepTimerMode.endOfChapter,
-        endOfChapter: true,
-      );
+      await notifier.start(Duration.zero, endOfChapter: true);
 
       expect(sub.read().isFading, isTrue);
       expect(sub.read().remaining, const Duration(seconds: 25));
