@@ -5,6 +5,7 @@ import 'package:focused_menu/modals.dart';
 import 'package:resonate/features/profile/view/widgets/user_profile_card.dart';
 import 'package:resonate/features/rooms/model/appwrite_room.dart';
 import 'package:resonate/features/rooms/model/participant.dart';
+import 'package:resonate/features/rooms/model/report_and_kick_result.dart';
 import 'package:resonate/features/rooms/data/room_session.dart';
 import 'package:resonate/shared/widgets/session_participant_card.dart';
 import 'package:resonate/l10n/app_localizations.dart';
@@ -84,13 +85,33 @@ class ParticipantBlock extends ConsumerWidget {
     if (draft == null) return;
 
     final notifier = ref.read(roomSessionProvider(room).notifier);
-    final filed = kick
-        ? await notifier.reportAndKick(room, participant, report: draft)
-        : await notifier.reportParticipantOnly(participant, report: draft);
+    final bool success;
+    final String message;
+    if (kick) {
+      final result = await notifier.reportAndKick(
+        room,
+        participant,
+        report: draft,
+      );
+      success = result == ReportAndKickResult.success;
+      message = switch (result) {
+        ReportAndKickResult.success => l10n.reportSubmitted,
+        ReportAndKickResult.reportFailed => l10n.reportFailed,
+        ReportAndKickResult.banFailed => l10n.participantBanFailed,
+        ReportAndKickResult.kickFailed => l10n.reportKickFailed,
+        ReportAndKickResult.banAndKickFailed => l10n.reportBanAndKickFailed,
+      };
+    } else {
+      success = await notifier.reportParticipantOnly(
+        participant,
+        report: draft,
+      );
+      message = success ? l10n.reportSubmitted : l10n.reportFailed;
+    }
     customSnackbar(
-      filed ? l10n.success : l10n.error,
-      filed ? l10n.reportSubmitted : l10n.reportFailed,
-      filed ? LogType.success : LogType.error,
+      success ? l10n.success : l10n.tryAgain,
+      message,
+      success ? LogType.success : LogType.error,
     );
   }
 

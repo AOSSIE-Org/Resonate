@@ -8,6 +8,7 @@ import 'package:resonate/features/rooms/data/active_room.dart';
 import 'package:resonate/features/rooms/data/repositories/rooms_repository.dart';
 import 'package:resonate/features/rooms/model/appwrite_room.dart';
 import 'package:resonate/features/rooms/model/participant.dart';
+import 'package:resonate/features/rooms/model/report_and_kick_result.dart';
 import 'package:resonate/features/rooms/model/single_room_state.dart';
 import 'package:resonate/features/rooms/model/user_report_model.dart';
 import 'package:resonate/features/live_audio/data/services/livekit_controller.dart';
@@ -404,7 +405,7 @@ class RoomSession extends _$RoomSession {
     }
   }
 
-  Future<bool> reportAndKick(
+  Future<ReportAndKickResult> reportAndKick(
     AppwriteRoom appwriteRoom,
     Participant participant, {
     required ReportDraft report,
@@ -422,14 +423,27 @@ class RoomSession extends _$RoomSession {
       );
     } catch (e) {
       log('reportAndKick: submitting the report failed: $e');
-      return false;
+      return ReportAndKickResult.reportFailed;
     }
-    await repo.reportParticipant(
-      roomId: appwriteRoom.id,
-      participantUid: participant.uid,
-      currentReported: appwriteRoom.reportedUsers,
-    );
-    await kickOutParticipant(appwriteRoom, participant);
-    return true;
+
+    var result = ReportAndKickResult.success;
+    try {
+      await repo.reportParticipant(
+        roomId: appwriteRoom.id,
+        participantUid: participant.uid,
+      );
+    } catch (e) {
+      log('reportAndKick: saving the ban failed: $e');
+      result = ReportAndKickResult.banFailed;
+    }
+    try {
+      await kickOutParticipant(appwriteRoom, participant);
+    } catch (e) {
+      log('reportAndKick: removing the participant failed: $e');
+      return result == ReportAndKickResult.banFailed
+          ? ReportAndKickResult.banAndKickFailed
+          : ReportAndKickResult.kickFailed;
+    }
+    return result;
   }
 }

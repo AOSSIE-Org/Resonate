@@ -5,6 +5,7 @@ import 'package:mockito/mockito.dart';
 import 'package:resonate/features/rooms/model/appwrite_room.dart';
 import 'package:resonate/features/rooms/model/appwrite_upcoming_room.dart';
 import 'package:resonate/features/rooms/model/participant.dart';
+import 'package:resonate/features/rooms/model/report_and_kick_result.dart';
 import 'package:resonate/features/rooms/data/room_chat.dart';
 import 'package:resonate/features/rooms/model/reply_to.dart';
 import 'package:resonate/features/rooms/model/room_message.dart';
@@ -71,10 +72,12 @@ class FakeRoomSession extends RoomSession {
     this._state, {
     this.throwOnError = false,
     this.reportFails = false,
+    this.reportAndKickResult = ReportAndKickResult.success,
   });
   final SingleRoomState? _state;
   final bool throwOnError;
   final bool reportFails;
+  final ReportAndKickResult reportAndKickResult;
   ReportDraft? lastReportDraft;
 
   int turnOnMicCount = 0;
@@ -126,7 +129,7 @@ class FakeRoomSession extends RoomSession {
   }
 
   @override
-  Future<bool> reportAndKick(
+  Future<ReportAndKickResult> reportAndKick(
     AppwriteRoom room,
     Participant participant, {
     required ReportDraft report,
@@ -134,7 +137,8 @@ class FakeRoomSession extends RoomSession {
     reportAndKickCount++;
     lastReported = participant;
     lastReportDraft = report;
-    return !reportFails;
+    if (reportFails) return ReportAndKickResult.reportFailed;
+    return reportAndKickResult;
   }
 
   @override

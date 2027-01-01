@@ -543,14 +543,21 @@ class RoomsRepository {
   Future<void> reportParticipant({
     required String roomId,
     required String participantUid,
-    required List<String> currentReported,
   }) async {
+    final room = await _tables.getRow(
+      databaseId: databaseId,
+      tableId: roomsTableId,
+      rowId: roomId,
+    );
+    final reportedUsers = List<String>.from(
+      room.data['reportedUsers'] as List? ?? const [],
+    );
     await _tables.updateRow(
       databaseId: databaseId,
       tableId: roomsTableId,
       rowId: roomId,
       data: {
-        'reportedUsers': [...currentReported, participantUid],
+        'reportedUsers': {...reportedUsers, participantUid}.toList(),
       },
     );
   }
