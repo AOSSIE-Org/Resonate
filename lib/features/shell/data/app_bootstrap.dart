@@ -49,7 +49,6 @@ class AppBootstrap extends _$AppBootstrap {
       final targets = ref.read(pushTargetRepositoryProvider);
       if (uid == null) {
         log('[push] no signed-in user, not subscribing');
-        if (!isTestMode) unawaited(targets.unregister());
         return;
       }
       // iOS only: the MQTT transport has no background delivery there, so
